@@ -18,9 +18,7 @@
 
 | Data | Use | Avoid |
 |---|---|---|
-| Time | `timestamptz` | `timestamp`, which silently drops the zone |
 | Money | `numeric(19,4)` or `bigint` minor units | `float`, `money` |
-| Text | `text`, with a `check` on length if needed | `varchar(255)` by habit |
 | Internal key | `bigint generated always as identity` | `serial` |
 | Public or distributed key | `uuid`, preferably version 7 | Random v4 as a clustered-like key on huge tables: poor locality |
 | Status | `text` with `check`, or a lookup table | Native `enum` when values are removed or reordered |
@@ -44,24 +42,21 @@ create index orders_pending_idx on orders (created_at) where status = 'PENDING';
 
 ## Indexes
 
-- **B-tree** for equality, range and sort. **GIN** for `jsonb`, arrays and full text. **BRIN** for huge append-only tables ordered by time. **GiST** for ranges, geometry and exclusion constraints.
-- A **partial index** suits a small hot subset. The query must contain the same condition.
-- A **covering index** (`include (...)`) allows an index-only scan, if vacuum keeps the visibility map current.
-- `where lower(email) = $1` needs an index on `lower(email)`. A function or cast on a column otherwise defeats the index.
-- `like '%term%'` needs `pg_trgm`.
-- Find unused indexes in `pg_stat_user_indexes`. Check replicas too before dropping one, since each keeps its own statistics.
+- **BRIN** suits huge append-only tables ordered by time. **GiST** serves ranges and exclusion constraints. `like '%term%'` needs `pg_trgm`.
+- A **partial index** is used only if the query contains the same condition.
+- A **covering index** gives index-only scans only while vacuum keeps the visibility map current.
+- A function or cast on a column defeats a plain index; index the expression.
+- Before dropping an unused index, check `pg_stat_user_indexes` on the replicas too. Each keeps its own statistics.
 
 ## Reading a plan
 
 Run `explain (analyze, buffers, settings) <query>`. `analyze` **executes** the statement, so wrap writes in `begin; ... rollback;`.
 
-1. Compare estimated with actual rows. A gap of ten times or more explains most bad plans: run `analyze`, raise the statistics target, or create extended statistics for correlated columns.
+1. Compare estimated with actual rows. For a gap of ten times or more, run `analyze`, raise the statistics target, or create extended statistics for correlated columns.
 2. Multiply a node's time by its `loops`.
-3. A large `Rows Removed by Filter` suggests a missing or wrong index.
-4. `Sort Method: external merge` means the sort spilled to disk; index the order or raise `work_mem` for that query only.
-5. A sequential scan is correct when most of the table is needed.
+3. `Sort Method: external merge` means the sort spilled to disk; index the order, or raise `work_mem` for that query only.
 
-Find candidates with `pg_stat_statements`, ordered by total time. A 5 ms query run a million times matters more than one slow report.
+Find candidates with `pg_stat_statements`, ordered by total time, not by the slowest single run.
 
 ## Pagination and upserts
 
@@ -90,7 +85,7 @@ Begin with `set lock_timeout = '3s'` and retry. An `alter table` waiting for its
 | Change | Safe way |
 |---|---|
 | Add column | Nullable, or with a non-volatile default; this doesn't rewrite the table |
-| Add index | `create index concurrently`, outside a transaction. If it fails, drop the invalid index |
+| Add index | `create index concurrently`, outside a transaction, and rerunnable as shown below |
 | Add foreign key or check | Add as `not valid`, then `validate constraint` separately |
 | Set not null | Add a validated `check (col is not null)` first, then `set not null`, then drop the check |
 | Change type | New column, dual write, backfill, switch. Most type changes rewrite the table |
@@ -99,10 +94,17 @@ Begin with `set lock_timeout = '3s'` and retry. An `alter table` waiting for its
 
 Migration tools wrap scripts in a transaction by default. Turn that off for the file containing `concurrently`.
 
+An interrupted `concurrently` build leaves an invalid index that slows writes and serves no reads. `if not exists` sees its name and skips it, so begin the migration by removing it:
+
+```sql
+drop index concurrently if exists orders_channel_created_idx;
+create index concurrently orders_channel_created_idx on orders (channel, created_at);
+```
+
+A killed client doesn't always stop its build on the server, so check `pg_stat_progress_create_index` before you rerun. This version also rebuilds a valid index, which is acceptable in a migration that runs once. Otherwise check `indisvalid` first. Set `lock_timeout` with care here: it also cancels the build while it waits for old transactions. Afterwards `select indexrelid::regclass from pg_index where not indisvalid` should return nothing.
+
 ## Isolation and locking
 
-- The default is Read Committed: each statement sees a new snapshot, so read-modify-write can lose updates.
-- Prefer one atomic statement: `update accounts set balance = balance - $1 where id = $2 and balance >= $1`, then check the row count.
 - Use `select ... for update` when logic needs the row. Lock rows in a consistent order to avoid deadlocks.
 - `for no key update` is enough unless you change the key, and doesn't block foreign key checks.
 - Use `serializable` for invariants that span rows, and retry on SQLSTATE `40001`. Retry `40P01` for deadlocks as well.
@@ -148,6 +150,4 @@ Consider it when a table outgrows maintenance, commonly beyond 100 GB, or to dro
 
 - Set `statement_timeout`, `idle_in_transaction_session_timeout` and `lock_timeout` for the application role. One idle transaction stops vacuum across the database.
 - Use PgBouncer in transaction mode for many clients. Session features such as session-level `set`, `listen` and advisory locks don't work there.
-- Tune autovacuum per table on heavily updated tables; don't turn it off.
 - `vacuum full` locks the table. Use `pg_repack`, or `repack (concurrently)` on 19.
-- Authenticate with SCRAM. MD5 passwords are deprecated.

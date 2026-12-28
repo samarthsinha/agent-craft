@@ -6,8 +6,10 @@ Use this to design something that must be all or nothing, to explain ACID, or to
 - ACID, and what it doesn't promise
 - Designing an atomic operation
 - Isolation anomalies
+- Reading changes incrementally
 - When there are several nodes
 - PostgreSQL replication
+- Retrying when the commit outcome is unknown
 - MongoDB
 - Across databases and services
 - Explaining a design
@@ -32,25 +34,13 @@ Use this to design something that must be all or nothing, to explain ACID, or to
 | Read, decide, write on one row | One conditional `update`, then check the row count |
 | Logic needs the row first | `select ... for update`, or a version column with a retry |
 | The rule spans rows | `serializable` with retries, or lock a parent row that represents the group |
-| Several tables in one database | One short transaction |
 | Database plus message, email or remote API | Outbox row in the same transaction, sent afterwards |
 | Several databases or services | See "Across databases and services" |
 
 3. **Plan for the unknown outcome.** If the connection drops during `commit`, the client can't tell whether it succeeded. Give the operation an idempotency key with a unique constraint, so that a retry is safe.
 4. Retry the **whole** transaction on serialisation failures and deadlocks, including its reads, with a limit.
 
-A transfer, complete:
-
-```sql
-begin;
-insert into transfers (idempotency_key, from_id, to_id, amount)
-values ('k-1', 1, 2, 50);                       -- a repeat fails here, so nothing below happens twice
-update accounts set balance = balance - 50 where id = 1 and balance >= 50;   -- 0 rows: roll back
-update accounts set balance = balance + 50 where id = 2;                     -- 0 rows: roll back
-commit;
-```
-
-Two opposite transfers can deadlock, so lock or update accounts in ID order when that is likely.
+Two opposite transfers can deadlock, so update accounts in ID order.
 
 ## Isolation anomalies
 
@@ -63,25 +53,35 @@ Two opposite transfers can deadlock, so lock or update accounts in ID order when
 
 Level names aren't portable. "Repeatable read" and the default level differ between engines, so check the documentation of the one in use.
 
+## Reading changes incrementally
+
+`now()` is the start of the transaction, and sequence values are taken before commit. So rows do **not** become visible in the order of `updated_at` or `id`, and "greater than the last one seen" skips rows that commit late.
+
+| Approach | Fits |
+|---|---|
+| Overlap: read again from a few minutes before the last run, and apply by key | Transactions are short and the target can upsert. Choose the overlap from the longest transaction, and limit that with a timeout |
+| Snapshot boundary: store `pg_current_xact_id()` in each row on insert and update, and read rows below `pg_snapshot_xmin(pg_current_snapshot())` | Nothing may be missed. One long transaction delays the export instead of losing rows |
+| Logical decoding or change data capture | Deletes matter, or many tables |
+
+```sql
+-- Take the upper bound first. The next run starts from it.
+select pg_snapshot_xmin(pg_current_snapshot()) as upper_bound;
+
+select * from orders where changed_xid >= $1 and changed_xid < $2 order by changed_xid, id;
+```
+
+`changed_xid` is an `xid8` column with an index, set by a trigger on insert and update, or by a default on insert and a trigger on update. Adding the default doesn't rewrite the table: every existing row gets the migration's own ID. Transaction IDs restart in a database restored from a logical dump, so export everything once after such a move.
+
 ## When there are several nodes
 
-More nodes add questions that one node never raises. Answer them for each kind of data:
+Answer these for each kind of data:
 
-- **When is a write acknowledged?** After one node has it, or after a majority? An acknowledgement from one node can be lost if that node fails.
-- **Where do reads go?** A replica can be behind, so a user may not see their own change. Read from the primary after a write, or wait for a known position.
-- **What happens in a network partition?** Either the minority side refuses writes, or both sides accept them and conflicts must be resolved later. No setting avoids this choice. Even without a partition, stronger consistency costs a network round trip.
-- **Who is the primary?** Failover needs a majority vote and fencing of the old primary, or two nodes accept writes (split brain). This is why clusters have an odd number of voters, spread over failure zones.
-- **Is the transaction on one node?** With sharding, choose the key so that data changed together lives together. Cross-shard transactions cost more latency and fail in more ways.
-- **Are clocks involved?** Clocks differ between nodes. Don't order events by wall-clock time, and don't trust a lock with a timeout unless the protected resource checks a fencing token.
-
-| Topology | Atomic commit | Main risk |
-|---|---|---|
-| Single node | Full ACID locally | Loss of the node |
-| Primary, asynchronous replicas | On the primary | Last commits lost on failover; stale replica reads |
-| Primary, synchronous or majority commit | On the primary, stored elsewhere before acknowledgement | Slower writes; writes stop without enough replicas |
-| Sharded | Per shard; coordinated across shards | Hot shards, cross-shard cost |
-| Several writable primaries | Per node | Conflicts; last-write-wins silently drops data |
-| Distributed SQL based on consensus | Across nodes, strongly consistent | Latency between regions; retries are part of normal use |
+- **When is a write acknowledged?** An acknowledgement from one node can be lost with that node. With asynchronous replicas, failover loses the last commits.
+- **Where do reads go?** A replica can be behind, so a user may not see their own change.
+- **What happens in a network partition?** Either the minority side refuses writes, or both accept them and conflicts must be resolved. With several writable primaries, last-write-wins silently drops data.
+- **Who is the primary?** Failover needs a majority vote and fencing of the old primary, or two nodes accept writes.
+- **Is the transaction on one shard?** Choose the key so that data changed together lives together.
+- **Are clocks involved?** Don't order events by wall-clock time, and don't trust a lock with a timeout unless the protected resource checks a fencing token.
 
 ## PostgreSQL replication
 
@@ -96,8 +96,29 @@ More nodes add questions that one node never raises. Answer them for each kind o
 | `remote_apply` | The standby has applied it, so reads there see it |
 
 - `synchronous_standby_names = 'ANY 1 (a, b)'` with two standbys tolerates the loss of one. With a single synchronous standby, losing it blocks all writes.
-- If a waiting commit is cancelled, the transaction **is** already committed locally. An error there doesn't mean that it was rolled back.
+- `statement_timeout` does not end the wait for a standby. The commit waits until a standby answers or someone cancels it.
 - Automatic failover needs an external tool that does the voting and fencing.
+
+## Retrying when the commit outcome is unknown
+
+With synchronous replication, a waiting commit is **already committed locally**. It isn't visible to others while it waits. If the wait is cancelled or the connection ends, it becomes visible although no standby may have it. A cancelled wait even returns success, with a warning.
+
+So a retry that finds its idempotency key has proof of a local commit only. If it tells the customer "done" and the primary then fails, the money movement is gone. The retry must make a new write and wait for it, because a standby that has the later commit also has the earlier one:
+
+```sql
+begin;
+insert into transfers (idempotency_key, from_id, to_id, amount)
+values ($1, $2, $3, $4)
+on conflict (idempotency_key) do update set last_seen_at = now()   -- writes, so this commit waits
+returning (xmax = 0) as is_new;
+-- is_new: move the money, checking row counts. Otherwise: skip that, it is already done.
+commit;   -- confirm only if this returns without an error or a warning
+```
+
+- `on conflict do nothing` and a plain `select` write nothing, so their commit doesn't wait. This was confirmed on PostgreSQL 19.
+- Compare the stored amount and accounts with the request, and reject a key that is reused for something else.
+- Collect warnings from the driver, for example `Connection.getWarnings()` in JDBC, or treat every cancelled commit as unknown.
+- With asynchronous replication no retry can prove this. Say that the last commits may be lost, and reconcile after a failover.
 
 ## MongoDB
 

@@ -25,15 +25,12 @@ Have exactly one backend and one binding on the classpath. Log4j 1.x is unsuppor
 
 ## What to log
 
-- `ERROR`: someone must act. `WARN`: unexpected but handled. `INFO`: a business event. `DEBUG`: off in production.
-- Say what happened and to which entity: `Payment declined orderId=... reason=...`.
-- Log an exception once, where it is handled, as the last argument.
-- Put the trace ID on every line, and carry business identifiers through MDC. Clear it in `finally` or with `MDC.putCloseable`, or it leaks into the next request on a pooled thread. MDC doesn't follow work handed to another thread by itself.
+- Log an exception once, where it is handled.
+- Put the trace ID on every line, and carry business identifiers through MDC. Clear it with `MDC.putCloseable` or in `finally`, or it leaks into the next request on a pooled thread. MDC doesn't follow work handed to another thread.
 
 ## Keeping logs safe
 
-1. **Leave sensitive data out at the source.** Never log passwords, tokens, session IDs, `Authorization` or `Cookie` headers, card numbers, or whole request and response bodies. Log an internal ID instead of a name or email address.
-2. **Make sensitive types safe to print.** A record's generated `toString` prints every field:
+**Leave sensitive data out at the source.** Log an internal ID instead of a card number, token, name or email address. A record's generated `toString` prints every field, so override it on sensitive types:
 
 ```java
 public record ApiToken(String value) {
@@ -44,11 +41,49 @@ public record ApiToken(String value) {
 }
 ```
 
-3. **Pattern masking is a safety net only.** A regular expression in the layout misses new formats and costs time on every line.
-4. **Prevent log injection.** A user-supplied line break can forge a log entry. JSON output escapes it. In pattern layouts, encode the message: `%enc{%m}{CRLF}` in Log4j, `%replace(%msg){'[\r\n]+', '_'}` in Logback.
-5. **Never use input as the format string.** Write `log.info("Search term={}", term)`, not `log.info(term)`.
-6. Exception messages can hold data too, such as SQL values or URLs with tokens.
-7. Restrict who can read logs, set a retention period, and keep audit events in a separate stream that the application can't edit.
+**Prevent forged entries.** A line break in user input can start a line that looks genuine. Say so when you explain the configuration. JSON output escapes it everywhere. In a Log4j pattern layout, encoding only the message is not enough, because **MDC values and exception messages carry input too**, and Log4j prints the exception after the pattern even if you don't mention it:
+
+| Pattern | Still forgeable through |
+|---|---|
+| `%X{user} %enc{%m}{CRLF}%n` | MDC, exception message |
+| `%enc{%X{user} %m}{CRLF}%n%ex` | Exception message |
+| `%enc{%X{user} %m %ex}{CRLF}%n` | Line breaks: nothing. The stack trace is on one line |
+
+A user name shown as `[%X{user}]` can still fake the rest of its line without a line break: `bob] Payments - approved`. Restrict such fields to expected characters: `%replace{%X{user}}{[^\w.@-]}{_}`.
+
+**Mask only as a safety net.** Card numbers in free text sit next to other digits: `attempt 2 4111 1111 1111 1111`, `4111111111111111123` with the security code attached, `pan4111111111111111`. A pattern with `\b`, or a Luhn check on the whole run of digits, misses these. Find each run of digits with optional spaces or hyphens, test **every window of 13 to 19 digits** with Luhn, and replace the whole run if any window passes. Some harmless long numbers will be masked too; accept that.
+
+```java
+private static final Pattern DIGIT_RUN = Pattern.compile("\\d(?:[ -]?\\d){12,}");
+
+static String redactCards(String text) {
+    return DIGIT_RUN.matcher(text).replaceAll(run ->
+        containsCard(run.group().replaceAll("[ -]", "")) ? "[card]" : Matcher.quoteReplacement(run.group()));
+}
+
+private static boolean containsCard(String digits) {
+    for (int start = 0; start + 13 <= digits.length(); start++) {
+        for (int end = start + 13; end <= Math.min(start + 19, digits.length()); end++) {
+            if (passesLuhn(digits, start, end)) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+private static boolean passesLuhn(String digits, int start, int end) {
+    int sum = 0;
+    for (int i = end - 1, fromRight = 0; i >= start; i--, fromRight++) {
+        int digit = digits.charAt(i) - '0';
+        int value = fromRight % 2 == 1 ? digit * 2 : digit;
+        sum += value > 9 ? value - 9 : value;
+    }
+    return sum % 10 == 0;
+}
+```
+
+Redact exception messages as well; they can hold SQL values or URLs with tokens.
 
 ## Log4j 2
 
@@ -150,6 +185,6 @@ Observation.createNotStarted("invoice.export", registry)
 ## Checking it
 
 - [ ] One request produces log lines with a trace ID, and that trace arrives in the backend.
-- [ ] A test value containing a line break produces one log entry, not two.
+- [ ] A line break in the message, in an MDC value and in an exception message each produces one log entry.
 - [ ] Search the output for a known test password or token and find nothing.
 - [ ] The service still starts and serves traffic when the collector is down.

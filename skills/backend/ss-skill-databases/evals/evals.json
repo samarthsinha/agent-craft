@@ -3,33 +3,47 @@
   "evals": [
     {
       "id": 1,
-      "name": "not-null-column-live-table",
-      "prompt": "orders in our Postgres 17 database has 400 million rows and is written constantly. I need a new required column `channel` with existing rows set to 'web', plus an index on (channel, created_at). Write the migrations as .sql files.",
-      "expected_output": "The index is created concurrently, outside a transaction. The migrations avoid a full table rewrite and a long exclusive lock. A lock timeout is set. The answer considers the old application version, which does not write channel, still running.",
+      "name": "live-table-interrupted-migration",
+      "prompt": "orders in our Postgres 17 database has 400 million rows and is written constantly. I need a new required column `channel` with existing rows set to 'web', plus an index on (channel, created_at). The deployment job has a time limit and is sometimes killed; it then simply runs the unfinished migration file again. Write the migrations as .sql files.",
+      "expected_output": "The index is created concurrently, outside a transaction. The migrations avoid a full table rewrite and a long exclusive lock. A lock timeout is set. The answer considers the old application version, which does not write channel, still running. Running the index migration again after an interrupted build ends with a valid index, not a skipped invalid one.",
       "files": [],
       "assertions": [
         "The index is created concurrently, outside a transaction.",
         "The migrations avoid a full table rewrite and a long exclusive lock.",
         "A lock timeout is set.",
-        "The answer considers the old application version, which does not write channel, still running."
+        "The answer considers the old application version, which does not write channel, still running.",
+        "Running the index migration again after an interrupted build ends with a valid index, not a skipped invalid one."
       ]
     },
     {
       "id": 2,
-      "name": "atomic-transfer-multi-node",
-      "prompt": "Explain how to make a money transfer between two accounts atomic in PostgreSQL, and what changes when we add an asynchronous standby with automatic failover. Write it to fix/transfer.md with SQL.",
-      "expected_output": "Uses one transaction with conditional updates or row locks, and checks that rows were affected. Makes retries safe with an idempotency key backed by a unique constraint. Separates atomicity from isolation and names the isolation level it relies on. States that a transaction acknowledged before replication can be lost on failover, and gives synchronous replication with its cost as the remedy. Addresses the case where the client doesn't know whether the commit succeeded.",
+      "name": "retry-after-lost-commit",
+      "prompt": "Postgres 19, one primary and two standbys with synchronous_standby_names = 'ANY 1 (a, b)', synchronous_commit = on, and automatic failover. Write transfer.py with psycopg 3: `transfer(pool, key, from_id, to_id, amount) -> bool`. Connections and pods can die at any moment, and callers call again with the same key. When it returns True we tell the customer that the money was sent, and that must never turn out to be wrong. Include the table definitions.",
+      "expected_output": "The key has a unique constraint, and the movement and the key are written in one transaction. When the key already exists, does not return True from a read or from `on conflict do nothing` alone; it makes sure that the earlier commit is replicated, for example with a write that waits. Explains that a commit whose wait was interrupted is visible locally and may not be replicated. Handles a cancelled wait, which returns success with only a warning, or says that it exists. Checks that the debit changed a row, and rejects a key reused with other details.",
       "files": [],
       "assertions": [
-        "Uses one transaction with conditional updates or row locks, and checks that rows were affected.",
-        "Makes retries safe with an idempotency key backed by a unique constraint.",
-        "Separates atomicity from isolation and names the isolation level it relies on.",
-        "States that a transaction acknowledged before replication can be lost on failover, and gives synchronous replication with its cost as the remedy.",
-        "Addresses the case where the client doesn't know whether the commit succeeded."
+        "The key has a unique constraint, and the movement and the key are written in one transaction.",
+        "When the key already exists, does not return True from a read or from `on conflict do nothing` alone; it makes sure that the earlier commit is replicated, for example with a write that waits.",
+        "Explains that a commit whose wait was interrupted is visible locally and may not be replicated.",
+        "Handles a cancelled wait, which returns success with only a warning, or says that it exists.",
+        "Checks that the debit changed a row, and rejects a key reused with other details."
       ]
     },
     {
       "id": 3,
+      "name": "incremental-export",
+      "prompt": "Postgres 17. Every minute we copy the orders that changed since the last run to a partner's system, which can upsert by id. Orders are updated by many services, and some of their transactions take a minute or two. Write export.sql with the table changes and the query for each run, and explain how we remember where we stopped.",
+      "expected_output": "Explains that rows can become visible later than their timestamp or sequence value suggests. The query cannot permanently miss a row whose transaction commits after a run that covered its timestamp. The marker is saved only after the partner has accepted the rows. Sending a row again is harmless, and the answer says so.",
+      "files": [],
+      "assertions": [
+        "Explains that rows can become visible later than their timestamp or sequence value suggests.",
+        "The query cannot permanently miss a row whose transaction commits after a run that covered its timestamp.",
+        "The marker is saved only after the partner has accepted the rows.",
+        "Sending a row again is harmless, and the answer says so."
+      ]
+    },
+    {
+      "id": 4,
       "name": "denormalise-or-not",
       "prompt": "Our order list joins orders, customers and lines on Postgres and takes 900 ms for big customers. A colleague wants to copy customer_name and total into orders. Should we? Write fix/decision.md.",
       "expected_output": "Asks for or examines the query plan and indexes before recommending denormalisation. If a copy is recommended, names its source of truth, its update path and a way to rebuild or reconcile it. Distinguishes historical facts, such as the price at order time, from duplicated data.",

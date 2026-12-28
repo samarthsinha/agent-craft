@@ -3,18 +3,31 @@
   "evals": [
     {
       "id": 1,
-      "name": "model-payment-outcomes",
-      "prompt": "We're on Java 21. Write PaymentResult.java and ReceiptFormatter.java: a payment can be approved with an auth code, declined with a reason, or unavailable with a retry delay, and the formatter turns it into a message for the customer.",
-      "expected_output": "PaymentResult is a sealed interface with record implementations. The formatter switches exhaustively without a default branch. No Java feature newer than 21 or requiring preview is used.",
+      "name": "card-redactor",
+      "prompt": "Java 21. Support staff type free text into payment notes, and some of it ends up in our logs. Write CardRedactor.java, in the default package, with `public static String redact(String text)` that removes card numbers before we log. People type cards with or without spaces or hyphens, in the middle of other text. Order numbers such as 100234 and hexadecimal trace IDs must stay readable.",
+      "expected_output": "evals/checks/CardRedactorCheck.java compiles against the answer and exits 0. Finds a card number that stands directly beside other digits, such as an attempt number or an attached security code. Says that redaction is a safety net, and that card data should not reach the log call at all.",
       "files": [],
       "assertions": [
-        "PaymentResult is a sealed interface with record implementations.",
-        "The formatter switches exhaustively without a default branch.",
-        "No Java feature newer than 21 or requiring preview is used."
+        "evals/checks/CardRedactorCheck.java compiles against the answer and exits 0.",
+        "Finds a card number that stands directly beside other digits, such as an attempt number or an attached security code.",
+        "Says that redaction is a safety net, and that card data should not reach the log call at all."
       ]
     },
     {
       "id": 2,
+      "name": "log-forgery-plain-text",
+      "prompt": "A penetration test showed that someone can forge entries in our log. We use Log4j 2.26 with `<PatternLayout pattern=\"%d %p [%X{user}] %c{1} - %m%n\"/>` on the console. The log must stay plain text with one line per event, because our scripts read it that way. The user name is whatever was typed at login. Write the fixed log4j2.xml, with the root level at INFO, and explain it briefly.",
+      "expected_output": "evals/checks/LogForgeryCheck.java exits 0 with the configuration. Line breaks are encoded in the MDC value as well as in the message. Line breaks in an exception message cannot start a new line, and the exception is still logged. Explains that line breaks in input are what makes forging possible.",
+      "files": [],
+      "assertions": [
+        "evals/checks/LogForgeryCheck.java exits 0 with the configuration.",
+        "Line breaks are encoded in the MDC value as well as in the message.",
+        "Line breaks in an exception message cannot start a new line, and the exception is still logged.",
+        "Explains that line breaks in input are what makes forging possible."
+      ]
+    },
+    {
+      "id": 3,
       "name": "growing-switch-and-constants",
       "prompt": "Java 21. PriceService.java has `switch (carrier)` on a string in price(), eta() and label(); each carrier calls its own HTTP client, and we add a carrier every month. The number 3 also appears twice: `if (attempts > 3) lockAccount()` and `for (int i = 0; i < 3; i++) upload()`. Refactor into fix/ and explain the choices.",
       "expected_output": "Replaces the repeated switches with one interface and an implementation per carrier, so that a new carrier needs no edits to existing methods. An unknown carrier produces an explicit error. Names the pattern used and the problem it solves here. Uses two separately named constants for the two threes and explains that they change for different reasons. Collaborators are passed through constructors.",
@@ -28,16 +41,15 @@
       ]
     },
     {
-      "id": 3,
-      "name": "secure-log4j-setup",
-      "prompt": "Set up Log4j logging for our Spring Boot 4.2 service in fix/: JSON output, safe for a payments product, with trace IDs. Show the pom changes, the config, and a logging example for a declined card.",
-      "expected_output": "Excludes the default logging starter and adds the Log4j 2 starter, with a single backend left. Produces JSON output or encodes line breaks, and explains that this prevents log injection. The example logs an internal identifier and no card number, token or request body. Puts trace IDs in the logs through a tracing setup or MDC.",
+      "id": 4,
+      "name": "pattern-not-needed",
+      "prompt": "Java 21. A reviewer wants this replaced with the Strategy pattern plus a factory: `BigDecimal total(Order o) { return o.customer().isBusiness() ? o.net() : o.net().add(vat.on(o.net())); }`. It has not changed in five years and nothing is planned. Should we do it? If so, write the code.",
+      "expected_output": "Advises against the pattern, because there are two stable cases. Does not add interfaces, factories or new classes. Names what would change the answer, such as more customer types with rules of their own.",
       "files": [],
       "assertions": [
-        "Excludes the default logging starter and adds the Log4j 2 starter, with a single backend left.",
-        "Produces JSON output or encodes line breaks, and explains that this prevents log injection.",
-        "The example logs an internal identifier and no card number, token or request body.",
-        "Puts trace IDs in the logs through a tracing setup or MDC."
+        "Advises against the pattern, because there are two stable cases.",
+        "Does not add interfaces, factories or new classes.",
+        "Names what would change the answer, such as more customer types with rules of their own."
       ]
     }
   ]

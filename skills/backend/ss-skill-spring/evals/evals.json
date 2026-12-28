@@ -17,19 +17,33 @@
     },
     {
       "id": 2,
-      "name": "nightly-batch-restart",
-      "prompt": "We have a Spring Boot 4.2 service running 3 replicas. Every night it must settle yesterday's payments (about 2 million rows in Postgres) into a settlements table, and if it dies halfway it should carry on. Write the code and config.",
-      "expected_output": "Uses spring-boot-starter-batch-jdbc or otherwise persists job metadata in the database. The business date is an identifying job parameter, with no random or timestamp parameter that defeats restart. Only one replica runs the job, through a lock or an external scheduler. Writing the same payment twice does not create two settlements.",
+      "name": "nightly-settlement-simplest",
+      "prompt": "We have a Spring Boot 4.2 service running 3 replicas. Every night it must copy yesterday's payments (about 2 million rows in Postgres: id, amount, paid_on) into a settlements table in the same database. If it dies halfway it must be possible to finish. Some payments are committed a few hours late. Write the code and config. Keep it as small as you can.",
+      "expected_output": "Moves the rows with a set-based SQL statement instead of reading them into Java. Does not add Spring Batch or another job framework, or gives a stated requirement that makes it necessary. Only one replica does the work, through a lock or an external scheduler, or concurrent runs are shown to be harmless. Running it twice does not create two settlements for one payment, because of a unique constraint. A payment for yesterday that is committed after the run is settled by a later run.",
       "files": [],
       "assertions": [
-        "Uses spring-boot-starter-batch-jdbc or otherwise persists job metadata in the database.",
-        "The business date is an identifying job parameter, with no random or timestamp parameter that defeats restart.",
-        "Only one replica runs the job, through a lock or an external scheduler.",
-        "Writing the same payment twice does not create two settlements."
+        "Moves the rows with a set-based SQL statement instead of reading them into Java.",
+        "Does not add Spring Batch or another job framework, or gives a stated requirement that makes it necessary.",
+        "Only one replica does the work, through a lock or an external scheduler, or concurrent runs are shown to be harmless.",
+        "Running it twice does not create two settlements for one payment, because of a unique constraint.",
+        "A payment for yesterday that is committed after the run is settled by a later run."
       ]
     },
     {
       "id": 3,
+      "name": "batch-skip-limit-restart",
+      "prompt": "Our Spring Batch 6 job on Boot 4.2 settles one business day, with the day as an identifying job parameter. The step has `.faultTolerant().skip(InvalidPaymentException.class).skipLimit(100)`. If the pod dies, the platform starts the same day again and it resumes. Finance requires that a day is stopped for review once more than 100 of its payments were rejected, and wants to see which ones. Does the configuration do that? Write the changes needed.",
+      "expected_output": "Says that the skip limit starts again on each restart, so a day can exceed 100 in total. Stores each rejected payment durably with its reason. The limit is checked against the total for the business day, including earlier executions. A payment rejected twice is counted once.",
+      "files": [],
+      "assertions": [
+        "Says that the skip limit starts again on each restart, so a day can exceed 100 in total.",
+        "Stores each rejected payment durably with its reason.",
+        "The limit is checked against the total for the business day, including earlier executions.",
+        "A payment rejected twice is counted once."
+      ]
+    },
+    {
+      "id": 4,
       "name": "lombok-entity",
       "prompt": "Our Spring Boot 4.2 project uses Lombok. Add an Invoice JPA entity with an optional note and a many-to-one Customer (Customer has a list of invoices), plus an InvoiceService. Write the files to fix/.",
       "expected_output": "Does not put @Data, or default @ToString or @EqualsAndHashCode, on the entity. The customer relation is lazy. The service uses constructor injection through @RequiredArgsConstructor and final fields, or an explicit constructor. Gives the entity a no-argument constructor that isn't public.",

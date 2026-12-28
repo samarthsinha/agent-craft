@@ -25,114 +25,68 @@ Check the Spring Boot version in the build file before writing anything. Boot 3 
 
 New project: the latest Boot release with Java 25, provided every library you need supports it. Look the version up on Maven Central instead of trusting this table; a new minor appears every six months. Upgrading: read [references/boot-4-migration.md](references/boot-4-migration.md).
 
-## 2. Structure
+## 2. Choose the simplest design that works
 
-Package by feature, not by layer, so related code changes together and package-private visibility means something:
+Start with the first row that meets the stated need. Move down only for a requirement you can quote from the request, and say which one it was.
 
-```
-com.acme.orders/
-  OrderController      HTTP only: map, validate, delegate
-  OrderService         use cases and transaction boundaries
-  Order                domain and entity
-  OrderRepository
-  dto/                 request and response records
-```
+| Need | Start with | Move up when |
+|---|---|---|
+| Transform or copy many rows in one database | One `insert ... select` or `update`, per day or key range | Each row needs Java logic or a remote call: then Spring Batch |
+| Run on a schedule | `@Scheduled` with a database lock, or a platform cron job | Runs need history, restart in the middle and skip rules: Spring Batch |
+| Query | A derived method or `@Query` | Filters combine freely: specifications |
+| React to something in the same process | A method call | Several independent listeners: application events. Must survive a crash: outbox |
+| Concurrent blocking calls | MVC with virtual threads | Streaming, or already reactive throughout: WebFlux |
+| Slow read | An index or a better query | Still too slow and staleness is acceptable: cache |
 
-- Constructor injection with `final` fields. No field `@Autowired`: it hides dependencies and complicates tests.
-- Controllers hold no business logic. Services know nothing about `HttpServletRequest`.
-- Never expose entities through the API. It couples clients to the schema, triggers lazy loading during serialisation, and allows mass assignment on input.
-- Bind settings to a validated `@ConfigurationProperties` record rather than scattering `@Value`; bad configuration then fails at startup.
+- Match the size of the answer to the request. Don't add layers, interfaces with one implementation, profiles, endpoints or modules that nobody asked for. Mention them in a sentence instead.
+- A small service needs a controller, a service, a repository and response records. Package by feature.
+- Settings go in a validated `@ConfigurationProperties` record, but one or two don't justify a class.
 
-Read [references/components-and-lombok.md](references/components-and-lombok.md) when choosing between `@Component`, `@Service` and `@Bean`, resolving a missing, duplicate or circular bean, or working in a project that uses Lombok. In particular, never put `@Data` on a JPA entity.
+Read [references/components-and-lombok.md](references/components-and-lombok.md) when resolving a missing, duplicate or circular bean, or when the project uses Lombok. Never put `@Data` on a JPA entity.
 
-## 3. Web API
+## 3. Web API and security
 
-```java
-@RestController
-@RequestMapping("/api/orders")
-class OrderController {
-    private final OrderService orders;
-
-    OrderController(OrderService orders) {
-        this.orders = orders;
-    }
-
-    @PostMapping
-    ResponseEntity<OrderResponse> create(@Valid @RequestBody CreateOrderRequest request) {
-        OrderResponse created = orders.create(request);
-        return ResponseEntity.created(URI.create("/api/orders/" + created.id())).body(created);
-    }
-}
-
-record CreateOrderRequest(@NotNull UUID customerId, @NotEmpty List<@Valid Line> lines) {
-    record Line(@NotBlank String sku, @Positive int quantity) {}
-}
-```
-
-- Return errors as `ProblemDetail` (RFC 9457) from one `@RestControllerAdvice` that extends `ResponseEntityExceptionHandler`. Never leak stack traces or SQL.
-- Always cap page size. Prefer `Slice` or keyset pagination on large tables, since `Page` adds a count query.
-- For outbound calls use `RestClient` or HTTP interfaces, and set connect and read timeouts. Use `WebClient` in reactive code.
-- Choose MVC with virtual threads (`spring.threads.virtual.enabled=true`) for ordinary blocking services. Choose WebFlux for streaming or when the whole chain is already reactive; one blocking call on the event loop stalls everything.
+- Never expose entities. Return errors as `ProblemDetail` from one `@RestControllerAdvice`.
+- Cap page size. `Page` adds a count query; `Slice` doesn't.
+- Set connect and read timeouts on every outbound client.
+- Act as an OAuth2 resource server and validate issuer **and audience**. Don't write your own JWT filter.
+- Check object ownership in the query (`findByIdAndOwnerId`), not only roles on the route, and test the denied case.
+- End the `SecurityFilterChain` in `denyAll()` or `authenticated()`. Disable CSRF only where cookies don't authenticate.
+- Expose only `health`, `info` and `prometheus` from Actuator. `env` and `heapdump` leak secrets.
+- Liveness must not check the database, or a database blip restarts every instance.
 
 ## 4. Data and transactions
 
 These cause most production problems in Spring applications:
 
-- Put `@Transactional` on service methods, with `readOnly = true` for queries.
-- **Self-invocation bypasses the proxy.** Calling `this.save()` from the same class ignores its `@Transactional`, `@Async`, `@Cacheable` and `@Retryable`.
-- Checked exceptions do **not** roll back by default. Use unchecked exceptions or set `rollbackFor`.
-- **No remote calls inside a transaction.** They hold a pooled connection while waiting. Write an outbox row and send after commit.
-- Set `spring.jpa.open-in-view=false`, and fetch what you need in the service.
-- Set `spring.jpa.hibernate.ddl-auto=validate`. Flyway or Liquibase owns the schema.
-- Mark `@ManyToOne` and `@OneToOne` as `LAZY`; they default to eager.
-- Fix N+1 with a fetch join, `@EntityGraph` or a DTO projection. Don't combine a collection fetch join with pagination, because Hibernate then pages in memory.
-- Use `@Version` for optimistic locking wherever two users can edit the same row.
-- Pool size is a limit for the database, not a performance dial. Start near 10 per instance and multiply by instance count.
+- **Self-invocation bypasses the proxy**, so `this.save()` ignores `@Transactional`, `@Async`, `@Cacheable` and `@Retryable`.
+- Checked exceptions do **not** roll back by default.
+- **No remote calls inside a transaction.** They hold a pooled connection while waiting.
+- Set `spring.jpa.open-in-view=false` and `spring.jpa.hibernate.ddl-auto=validate`. Flyway or Liquibase owns the schema.
+- `@ManyToOne` and `@OneToOne` are eager by default. Mark them `LAZY`.
+- A collection fetch join with pagination makes Hibernate page in memory.
+- Use `@Version` wherever two users can edit the same row.
+- Connections used are pool size times instances. Start near 10 per instance.
 
 Read [references/data-and-security.md](references/data-and-security.md) for locking, batch writes, and complete security configurations.
 
-## 5. Security
-
-- Define a `SecurityFilterChain` bean ending in `anyRequest().denyAll()` or `.authenticated()`.
-- For APIs, act as an OAuth2 resource server and validate issuer **and audience**. Don't write your own JWT filter.
-- Check object ownership in the service or query (`findByIdAndOwnerId`), not only roles on the route.
-- Disable CSRF only for stateless APIs that don't authenticate with cookies.
-- Expose only `health`, `info` and `prometheus` from Actuator. `env` and `heapdump` leak secrets.
-
-## 6. Other Spring projects
+## 5. Other Spring projects
 
 Read the matching reference before writing code, because defaults here cause silent faults:
 
-- [references/batch-scheduling-caching.md](references/batch-scheduling-caching.md): Spring Batch jobs, `@Scheduled` with several instances, `@Cacheable`.
+- [references/batch-scheduling-caching.md](references/batch-scheduling-caching.md): nightly and bulk work, Spring Batch, `@Scheduled` with several instances, `@Cacheable`.
 - [references/cloud-reactive-integration.md](references/cloud-reactive-integration.md): Spring Cloud versions, Gateway, circuit breakers, WebFlux, Spring Integration.
 - Messaging: ss-skill-event-driven has listener and publisher code for each broker.
+- Logging and telemetry: ss-skill-java has the setup in its `logging-and-telemetry` reference.
 
-## 7. Resilience and observability
+## 6. Testing
 
-- Timeouts first, then bounded retries on idempotent calls, then circuit breakers. A retry without a timeout makes things worse.
-- When logging or telemetry is requested, ss-skill-java has the setup in its `logging-and-telemetry` reference: Log4j 2 or Logback, safe structured logs, and OpenTelemetry export.
-- Micrometer for metrics with low-cardinality tags. Never tag by user ID.
-- Separate liveness from readiness. Liveness must not check the database, or a database blip restarts every instance.
-- Set `server.shutdown=graceful` (the default since Boot 3.4), with a termination period longer than the shutdown timeout.
-
-## 8. Testing
-
-| What | How |
-|---|---|
-| Business logic | Plain JUnit, no Spring context |
-| HTTP level assertions | `RestTestClient` or MockMvc |
-| Controller, validation, security rules | `@WebMvcTest` with `@MockitoBean` service |
-| Repositories and queries | `@DataJpaTest` with Testcontainers, not H2 |
-| Critical flows | A few `@SpringBootTest` with Testcontainers and `@ServiceConnection` |
-
-Every distinct combination of mocks and properties creates another cached context, so keep configurations uniform to keep the suite fast.
+Plain JUnit for logic, `@WebMvcTest` with a `@MockitoBean` service for HTTP and security rules, and `@DataJpaTest` with Testcontainers, not H2, for queries. Keep `@SpringBootTest` for a few critical flows. Each distinct set of mocks and properties creates another cached context.
 
 ## Before finishing
 
 - [ ] Starters, packages and annotations match the project's Boot generation.
-- [ ] Schema change has a migration that the previous version tolerates.
-- [ ] Input validated; errors return `ProblemDetail`; entities not exposed.
+- [ ] Every class and dependency you added serves a stated requirement.
 - [ ] Authorisation has a test for the **denied** case.
-- [ ] SQL checked for N+1 on any new relationship.
-- [ ] Timeouts on every outbound client.
+- [ ] A schema change has a migration that the previous version tolerates.
 - [ ] Tests ran, including the Testcontainers ones, or you said they did not.

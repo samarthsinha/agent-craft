@@ -1,17 +1,8 @@
 # Components and Lombok
 
-## Which annotation
+## Beans
 
-All of these register a bean. The difference is what they tell the reader and the framework:
-
-| Annotation | Use for | Extra effect |
-|---|---|---|
-| `@Component` | A technical helper that is none of the below | None |
-| `@Service` | A use case and its transaction boundary | None; it states intent |
-| `@Repository` | Data access you write yourself | Translates persistence exceptions. Spring Data interfaces don't need it |
-| `@RestController` | HTTP endpoints | Return values become the response body |
-| `@Configuration` with `@Bean` | Types you can't annotate, or that need construction logic | Calls between `@Bean` methods return the same bean; `proxyBeanMethods = false` turns that off |
-| `@ConfigurationProperties` | Typed settings | Binding and validation |
+`@Service` and `@Component` behave the same; the first states intent. `@Repository` also translates persistence exceptions, and Spring Data interfaces don't need it. Use `@Bean` for types you can't annotate.
 
 - **Not everything is a bean.** Entities, records, value objects and pure calculations are created with `new`. Beans are for things with dependencies or a lifecycle.
 - **Beans are singletons shared by all threads.** Keep no request state in fields. A prototype bean injected into a singleton is created only once; use `ObjectProvider` if you need a new one each time.

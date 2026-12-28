@@ -23,7 +23,6 @@ Data read together should be stored together. List the queries before the collec
 | Need a few fields of another document | Copy those fields, and decide how they are refreshed |
 
 - Documents are limited to 16 MB. Performance suffers much sooner, because the whole document is loaded and rewritten.
-- Copy values that must record history, such as the price at time of order.
 - Store money as `Decimal128` and times as `Date`, not strings.
 - Enforce structure with `$jsonSchema` validation, and add a `schemaVersion` field so documents can be migrated on read.
 
@@ -75,8 +74,5 @@ Delay it until one replica set is not enough. The shard key decides everything: 
 
 ## Operations
 
-- Create **one client per process**. A client per request exhausts connections.
 - Run a replica set of three data-bearing members.
-- Keep the working set, both indexes and hot documents, in memory.
 - Set `maxTimeMS` on user-facing queries.
-- Require authentication and TLS, and never expose the port publicly.

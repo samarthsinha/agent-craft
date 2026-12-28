@@ -4,6 +4,7 @@ Examples compiled against Spring Boot 4.2 and Spring Batch 6.1.
 
 ## Contents
 - Choosing between them
+- Bulk work with one statement
 - Spring Batch: setup
 - Spring Batch: a restartable job
 - Spring Batch: rules
@@ -14,10 +15,33 @@ Examples compiled against Spring Boot 4.2 and Spring Batch 6.1.
 
 | Work | Use |
 |---|---|
-| Large set of records, must restart where it stopped, needs an audit of runs | Spring Batch |
-| Small periodic task | `@Scheduled` with a lock |
+| One statement can do it, even for millions of rows | SQL, started by `@Scheduled` with a lock |
+| Each row needs Java logic or a remote call, and must resume where it stopped | Spring Batch |
 | Reacting to each event as it happens | A message consumer |
-| One statement can do it | SQL. Moving a million rows through Java to update them is slower than `update` |
+
+## Bulk work with one statement
+
+A nightly settlement of two million rows needs no job framework if the rule fits in SQL. The statement is atomic, so a crash leaves nothing half done, and running it again completes the work:
+
+```java
+@Transactional
+public int settle(LocalDate day) {
+    return jdbc.sql("""
+            insert into settlements (payment_id, amount, day)
+            select id, amount, paid_on from payments
+            where paid_on between :from and :day
+            on conflict (payment_id) do nothing
+            """)
+        .param("from", day.minusDays(3)) // Picks up payments that were committed late
+        .param("day", day)
+        .update();
+}
+```
+
+- It needs a unique constraint on `payment_id` and an index on `paid_on`.
+- **Rows can appear after the run**, because a transaction that began earlier may commit later, or a source may deliver late. Repeat a few past days each night. A `max(id)` or "last run" watermark misses such rows for good.
+- If one transaction is too long, commit per day or key range. The unique constraint still makes a repeat safe.
+- Give it its own statement timeout.
 
 ## Spring Batch: setup
 
@@ -130,8 +154,9 @@ void settle(LocalDate day) throws Exception {
 - Give the reader a unique sort key and a name, since restart depends on both.
 - Make the writer idempotent. A chunk that fails is written again.
 - Don't filter on a column that the step itself updates while using an offset-based reader such as `JpaPagingItemReader`: pages shift and rows are missed.
-- Every skip is lost data unless recorded. Add a `SkipListener` that stores the item and the reason, and keep the limit low.
-- Tune the chunk size by measuring; 100 to 1,000 is typical. One chunk is one transaction.
+- Every skip is lost data unless recorded. Add a `SkipListener` that stores the item and the reason.
+- **`skipLimit` starts again at zero on every restart.** A limit of 5 let 8 bad records through across one restart when tested. If the limit applies to a business day, store the skips in a table with a unique key per item, and fail the run when that count exceeds the limit.
+- A restarted reader continues after the last committed position, so rows that were committed behind it are missed. Finish with a statement that settles or reports what is left.
 - To scale, first improve the query, then partition by key range. A multi-threaded step needs thread-safe components and gives up simple restart.
 - Test with `@SpringBatchTest`: a normal run, a run that fails halfway and restarts, and bad records.
 
@@ -150,9 +175,8 @@ void nightlySettlement() throws Exception {
 - Enable with `@EnableScheduling` and `@EnableSchedulerLock(defaultLockAtMostFor = "10m")`, plus a `LockProvider` bean.
 - `lockAtMostFor` must exceed the longest possible run. If it expires, a second instance starts, so the work must still be idempotent.
 - State the zone. Avoid times between 01:00 and 03:00 in zones with daylight saving, when a time may occur twice or never.
-- The default scheduler has **one thread**, so a slow task delays all others. Set `spring.task.scheduling.pool.size`, or use virtual threads.
-- Exceptions are logged and the schedule continues. Alert when the last success is too old, not only on errors.
-- An alternative is a platform scheduler, such as a Kubernetes CronJob, that starts a separate process.
+- The default scheduler has **one thread**, so a slow task delays all others. Set `spring.task.scheduling.pool.size`.
+- Alert when the last success is too old, not only on errors.
 
 ## Caching
 
