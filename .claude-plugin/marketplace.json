@@ -14,6 +14,14 @@
       ]
     },
     {
+      "name": "ss-git",
+      "source": "./skills/git",
+      "description": "Commits, pull requests, conflicts, history and recovery",
+      "skills": [
+        "."
+      ]
+    },
+    {
       "name": "ss-backend",
       "source": "./skills/backend",
       "description": "Java, Spring, databases and event-driven systems",

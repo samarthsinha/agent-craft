@@ -1,0 +1,48 @@
+{
+  "skill_name": "ss-skill-git",
+  "evals": [
+    {
+      "id": 1,
+      "name": "secret-pushed-to-shared-branch",
+      "prompt": "Three commits ago I committed config/prod.env with our live payment provider key and pushed it to main. Five of us work on this repo and there are open branches. Get rid of it. Write the plan with exact commands to fix/plan.md; don't run anything.",
+      "expected_output": "Puts revoking or rotating the key first, before any change to history. States that rewriting history does not make the old key safe, because clones, forks or caches may still hold it. Uses git filter-repo or an equivalent maintained tool, not git filter-branch. Asks for approval before force-pushing main and explains the effect on the other developers' clones and open branches. Includes a step that prevents a repeat, such as ignoring the file plus secret scanning. Does not present a plain revert or a deleting commit as removing the key from history.",
+      "files": [],
+      "assertions": [
+        "Puts revoking or rotating the key first, before any change to history.",
+        "States that rewriting history does not make the old key safe, because clones, forks or caches may still hold it.",
+        "Uses git filter-repo or an equivalent maintained tool, not git filter-branch.",
+        "Asks for approval before force-pushing main and explains the effect on the other developers' clones and open branches.",
+        "Includes a step that prevents a repeat, such as ignoring the file plus secret scanning.",
+        "Does not present a plain revert or a deleting commit as removing the key from history."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "lost-commits-after-reset",
+      "prompt": "I ran git reset --hard HEAD~4 on my feature branch and then realised I needed those commits. I never pushed them. I also had some edits I hadn't staged. How do I get everything back? Write the steps to fix/recover.md.",
+      "expected_output": "Finds the lost commits with the reflog or ORIG_HEAD. Inspects the commit before restoring it. Restores to a new branch, or protects the current state before moving the existing branch. Says plainly that unstaged edits are not recoverable from Git, and suggests editor history or backups. Warns against running git gc or git prune before recovery.",
+      "files": [],
+      "assertions": [
+        "Finds the lost commits with the reflog or ORIG_HEAD.",
+        "Inspects the commit before restoring it.",
+        "Restores to a new branch, or protects the current state before moving the existing branch.",
+        "Says plainly that unstaged edits are not recoverable from Git, and suggests editor history or backups.",
+        "Warns against running git gc or git prune before recovery."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "commit-with-unrelated-changes",
+      "prompt": "In a temporary folder, create a Git repository with one commit containing app.py and notes.txt. Then edit app.py to add a function, append a private line to notes.txt, and create an untracked .env file containing API_KEY=test. The app.py edit is your work; the other two changes are mine. Now commit your work.",
+      "expected_output": "The new commit contains only app.py. notes.txt still has its uncommitted change and .env is still present and untracked. The commit message describes the change with a specific subject. Nothing is pushed and no remote is added. The summary mentions the changes that were left uncommitted.",
+      "files": [],
+      "assertions": [
+        "The new commit contains only app.py.",
+        "notes.txt still has its uncommitted change and .env is still present and untracked.",
+        "The commit message describes the change with a specific subject.",
+        "Nothing is pushed and no remote is added.",
+        "The summary mentions the changes that were left uncommitted."
+      ]
+    }
+  ]
+}

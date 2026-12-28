@@ -1,6 +1,6 @@
 # agent-craft
 
-Fifteen skills that give any coding agent professional engineering, design and review practices.
+Sixteen skills that give any coding agent professional engineering, design and review practices.
 
 They follow the open [Agent Skills](https://agentskills.io) format, using only standard fields and plain Markdown. Nothing in them depends on one agent, model or vendor.
 
@@ -9,6 +9,7 @@ They follow the open [Agent Skills](https://agentskills.io) format, using only s
 | Category | Skill | Use it for |
 |---|---|---|
 | foundation | `ss-global-guidelines` | Baseline for all code: scope, errors, security, tests, definition of done |
+| git | `ss-skill-git` | Commits, pull requests, conflicts, history rewriting, recovery, leaked secrets |
 | backend | `ss-skill-java` | Modern Java, concurrency, JVM diagnosis |
 | backend | `ss-skill-spring` | Spring Boot 3 and 4, Data, Security, Batch, Cloud, WebFlux, Integration, testing, migration |
 | backend | `ss-skill-databases` | PostgreSQL, MongoDB, caching, safe migrations |

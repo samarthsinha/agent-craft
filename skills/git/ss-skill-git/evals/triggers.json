@@ -1,0 +1,38 @@
+[
+  {
+    "query": "commit this and open a PR",
+    "should_trigger": true
+  },
+  {
+    "query": "I rebased and now two of my commits are gone",
+    "should_trigger": true
+  },
+  {
+    "query": "help me sort out these merge conflicts",
+    "should_trigger": true
+  },
+  {
+    "query": "it worked in v2.3 and is broken now, find the commit that did it",
+    "should_trigger": true
+  },
+  {
+    "query": "I accidentally pushed a password",
+    "should_trigger": true
+  },
+  {
+    "query": "our GitHub Actions workflow takes 40 minutes, make it faster",
+    "should_trigger": false
+  },
+  {
+    "query": "review this service class for concurrency bugs",
+    "should_trigger": false
+  },
+  {
+    "query": "add undo and redo to the text editor component",
+    "should_trigger": false
+  },
+  {
+    "query": "write a commitment letter for a mortgage applicant",
+    "should_trigger": false
+  }
+]
