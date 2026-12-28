@@ -1,0 +1,26 @@
+[
+  {
+    "query": "check this checkout form component before release",
+    "should_trigger": true
+  },
+  {
+    "query": "review the diff on my branch, it's all tsx",
+    "should_trigger": true
+  },
+  {
+    "query": "is this page accessible enough to ship?",
+    "should_trigger": true
+  },
+  {
+    "query": "review the SQL in this migration",
+    "should_trigger": false
+  },
+  {
+    "query": "build me a checkout form",
+    "should_trigger": false
+  },
+  {
+    "query": "proofread the text of our homepage",
+    "should_trigger": false
+  }
+]

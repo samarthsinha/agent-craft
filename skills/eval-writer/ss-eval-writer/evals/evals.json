@@ -1,0 +1,19 @@
+{
+  "skill_name": "ss-eval-writer",
+  "evals": [
+    {
+      "id": 1,
+      "name": "support-bot-evals",
+      "prompt": "Our support bot answers from help articles. People say it sometimes makes up refund rules. I want to know if my new prompt is better than the old one. Set up something in evals/ I can run.",
+      "expected_output": "Defines a measurable criterion for invented refund rules. Includes cases where the correct response is to say the answer is not in the articles. Compares the new prompt with the old one on the same cases. Mentions calibrating any LLM judge against human labels. States that the sample size limits the conclusion.",
+      "files": [],
+      "assertions": [
+        "Defines a measurable criterion for invented refund rules.",
+        "Includes cases where the correct response is to say the answer is not in the articles.",
+        "Compares the new prompt with the old one on the same cases.",
+        "Mentions calibrating any LLM judge against human labels.",
+        "States that the sample size limits the conclusion."
+      ]
+    }
+  ]
+}

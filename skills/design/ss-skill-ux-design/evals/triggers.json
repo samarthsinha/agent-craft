@@ -1,0 +1,26 @@
+[
+  {
+    "query": "our settings page is a mess, can you make it nicer",
+    "should_trigger": true
+  },
+  {
+    "query": "i need a landing page for a pottery studio, something with character",
+    "should_trigger": true
+  },
+  {
+    "query": "come up with colours and type for our design tokens",
+    "should_trigger": true
+  },
+  {
+    "query": "design a database schema for bookings",
+    "should_trigger": false
+  },
+  {
+    "query": "design the retry strategy for our payment service",
+    "should_trigger": false
+  },
+  {
+    "query": "write unit tests for the Button component",
+    "should_trigger": false
+  }
+]

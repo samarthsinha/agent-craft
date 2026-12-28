@@ -1,0 +1,26 @@
+[
+  {
+    "query": "can users trick our support bot into showing other people's orders?",
+    "should_trigger": true
+  },
+  {
+    "query": "review this MCP server before we let the team use it",
+    "should_trigger": true
+  },
+  {
+    "query": "we want the assistant to read emails and pay invoices, what could go wrong",
+    "should_trigger": true
+  },
+  {
+    "query": "add login with Google to this web app",
+    "should_trigger": false
+  },
+  {
+    "query": "write unit tests for the invoice service",
+    "should_trigger": false
+  },
+  {
+    "query": "summarise this article about AI regulation",
+    "should_trigger": false
+  }
+]

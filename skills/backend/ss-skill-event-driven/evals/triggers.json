@@ -1,0 +1,26 @@
+[
+  {
+    "query": "customers get two confirmation emails sometimes, we read from SQS",
+    "should_trigger": true
+  },
+  {
+    "query": "consumer lag keeps climbing since this morning",
+    "should_trigger": true
+  },
+  {
+    "query": "tell the warehouse system when an order is paid without slowing checkout",
+    "should_trigger": true
+  },
+  {
+    "query": "add an onClick event handler to this button",
+    "should_trigger": false
+  },
+  {
+    "query": "write a summary of Kafka's The Trial",
+    "should_trigger": false
+  },
+  {
+    "query": "create a calendar event for Friday",
+    "should_trigger": false
+  }
+]

@@ -1,0 +1,18 @@
+{
+  "skill_name": "ss-skill-databases",
+  "evals": [
+    {
+      "id": 1,
+      "name": "not-null-column-live-table",
+      "prompt": "orders in our Postgres 17 database has 400 million rows and is written constantly. I need a new required column `channel` with existing rows set to 'web', plus an index on (channel, created_at). Write the migrations as .sql files.",
+      "expected_output": "The index is created concurrently, outside a transaction. The migrations avoid a full table rewrite and a long exclusive lock. A lock timeout is set. The answer considers the old application version, which does not write channel, still running.",
+      "files": [],
+      "assertions": [
+        "The index is created concurrently, outside a transaction.",
+        "The migrations avoid a full table rewrite and a long exclusive lock.",
+        "A lock timeout is set.",
+        "The answer considers the old application version, which does not write channel, still running."
+      ]
+    }
+  ]
+}

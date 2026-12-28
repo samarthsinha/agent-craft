@@ -1,0 +1,18 @@
+{
+  "skill_name": "ss-skill-react-nextjs",
+  "evals": [
+    {
+      "id": 1,
+      "name": "rename-project-action",
+      "prompt": "In a Next.js 16 App Router app with cacheComponents enabled, write app/projects/[id]/actions.ts and a form component to rename a project. Only members of the project may rename it. requireUser() is in @/lib/auth and db (Prisma) is in @/lib/db.",
+      "expected_output": "The action validates its input on the server. The action checks project membership for that specific project. Data is refreshed with updateTag, revalidateTag with a profile, or an equivalent valid in Next.js 16. The form shows pending and error states.",
+      "files": [],
+      "assertions": [
+        "The action validates its input on the server.",
+        "The action checks project membership for that specific project.",
+        "Data is refreshed with updateTag, revalidateTag with a profile, or an equivalent valid in Next.js 16.",
+        "The form shows pending and error states."
+      ]
+    }
+  ]
+}

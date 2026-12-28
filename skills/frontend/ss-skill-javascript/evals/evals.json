@@ -1,0 +1,18 @@
+{
+  "skill_name": "ss-skill-javascript",
+  "evals": [
+    {
+      "id": 1,
+      "name": "delete-confirmation-dialog",
+      "prompt": "Build index.html with a list of three projects, each with a delete button that asks for confirmation in a modal before removing it. No frameworks.",
+      "expected_output": "Uses the native dialog element with showModal, or provides equivalent focus handling and Escape support. Delete controls are button elements whose accessible names identify the project. Focus goes to a sensible place after a project is removed. Project names are not inserted through innerHTML.",
+      "files": [],
+      "assertions": [
+        "Uses the native dialog element with showModal, or provides equivalent focus handling and Escape support.",
+        "Delete controls are button elements whose accessible names identify the project.",
+        "Focus goes to a sensible place after a project is removed.",
+        "Project names are not inserted through innerHTML."
+      ]
+    }
+  ]
+}

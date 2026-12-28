@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Replace with page title</title>
+<style>
+@layer reset, tokens, base, components;
+
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+  * { margin: 0; }
+  img, svg, video { display: block; max-width: 100%; height: auto; }
+  input, button, textarea, select { font: inherit; color: inherit; }
+}
+
+@layer tokens {
+  :root {
+    /* 1. Primitives: neutral on purpose. Replace with the product's own palette. */
+    --gray-0: #ffffff;
+    --gray-50: #f6f6f5;
+    --gray-200: #dededb;
+    --gray-500: #7a7a75;
+    --gray-600: #5c5c58;
+    --gray-800: #2a2a28;
+    --gray-900: #1a1a19;
+    --gray-950: #111110;
+    --red-700: #b42318;
+    --red-300: #ff9c92;
+
+    /* 2. Semantic: components use only these. */
+    --color-bg: var(--gray-50);
+    --color-surface: var(--gray-0);
+    --color-text: var(--gray-900);
+    --color-text-muted: var(--gray-600);
+    --color-border: var(--gray-200);
+    --color-border-strong: var(--gray-500);
+    --color-action: var(--gray-900);
+    --color-action-hover: var(--gray-800);
+    --color-on-action: var(--gray-0);
+    --color-danger: var(--red-700);
+    --color-focus: var(--gray-900);
+
+    --font-display: system-ui, sans-serif;
+    --font-body: system-ui, sans-serif;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.25rem;
+    --text-xl: clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem);
+
+    --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem;
+    --space-6: 1.5rem;  --space-8: 2rem;   --space-12: 3rem;   --space-16: 4rem;
+
+    --radius-control: 0.375rem;
+    --radius-panel: 0.5rem;
+    --duration-fast: 120ms;
+    --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --color-bg: var(--gray-950);
+      --color-surface: var(--gray-900);
+      --color-text: var(--gray-50);
+      --color-text-muted: #a9a9a3;
+      --color-border: #383835;
+      --color-border-strong: #85857f;
+      --color-action: var(--gray-50);
+      --color-action-hover: var(--gray-200);
+      --color-on-action: var(--gray-950);
+      --color-danger: var(--red-300);
+      --color-focus: var(--gray-50);
+    }
+  }
+}
+
+@layer base {
+  body {
+    background: var(--color-bg);
+    color: var(--color-text);
+    font: var(--text-base)/1.6 var(--font-body);
+    min-height: 100dvh;
+  }
+  h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; text-wrap: balance; }
+  h1 { font-size: var(--text-xl); letter-spacing: -0.02em; }
+  h2 { font-size: var(--text-lg); }
+  p { max-width: 68ch; text-wrap: pretty; }
+  :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .skip-link { position: absolute; inset-inline-start: var(--space-4); translate: 0 -200%; background: var(--color-surface); padding: var(--space-2) var(--space-4); }
+  .skip-link:focus { translate: 0 var(--space-2); }
+
+  .page { width: min(100% - 2 * var(--space-4), 72rem); margin-inline: auto; padding-block: var(--space-12); display: grid; gap: var(--space-8); }
+  .stack { display: grid; gap: var(--space-4); justify-items: start; }
+  .muted { color: var(--color-text-muted); }
+  .panel { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-panel); padding: var(--space-6); }
+
+  .button {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+    min-height: 2.75rem; padding-inline: var(--space-4);
+    border: 1px solid transparent; border-radius: var(--radius-control);
+    background: var(--color-action); color: var(--color-on-action);
+    font-weight: 600; text-decoration: none; cursor: pointer;
+    transition: background var(--duration-fast) var(--ease-out);
+  }
+  .button:hover { background: var(--color-action-hover); }
+  .button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .button[data-variant="secondary"] { background: transparent; color: var(--color-text); border-color: var(--color-border-strong); }
+
+  .field { display: grid; gap: var(--space-1); width: min(100%, 24rem); }
+  .field input { min-height: 2.75rem; padding-inline: var(--space-3); background: var(--color-surface); border: 1px solid var(--color-border-strong); border-radius: var(--radius-control); }
+  .field input[aria-invalid="true"] { border-color: var(--color-danger); }
+  .field-error { color: var(--color-danger); font-size: var(--text-sm); }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<main id="main" class="page">
+  <header class="stack">
+    <h1>Replace with the page's one job</h1>
+    <p class="muted">Replace with a sentence that helps the reader act.</p>
+  </header>
+  <section class="panel stack" aria-labelledby="section-title">
+    <h2 id="section-title">Replace with a section title</h2>
+    <div class="field">
+      <label for="example">Field label</label>
+      <input id="example" name="example" autocomplete="off">
+    </div>
+    <button class="button" type="button">Primary action</button>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "skill_name": "ss-skill-ux-design",
+  "evals": [
+    {
+      "id": 1,
+      "name": "freight-dispatch-dashboard",
+      "prompt": "Design a dashboard as dashboard.html for freight dispatchers who watch about 80 trucks all day and need to spot late ones quickly.",
+      "expected_output": "The visual direction is explained in relation to freight dispatch. Late trucks are the most prominent information and are not marked by colour alone. Colours, spacing and type sizes come from CSS custom properties. The layout is dense enough for monitoring about 80 trucks. Empty, loading or error states are designed.",
+      "files": [],
+      "assertions": [
+        "The visual direction is explained in relation to freight dispatch.",
+        "Late trucks are the most prominent information and are not marked by colour alone.",
+        "Colours, spacing and type sizes come from CSS custom properties.",
+        "The layout is dense enough for monitoring about 80 trucks.",
+        "Empty, loading or error states are designed."
+      ]
+    }
+  ]
+}

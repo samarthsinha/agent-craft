@@ -1,0 +1,26 @@
+[
+  {
+    "query": "my agent keeps calling the same tool over and over",
+    "should_trigger": true
+  },
+  {
+    "query": "build an MCP server for our ticket system",
+    "should_trigger": true
+  },
+  {
+    "query": "set up this repo so coding agents stop breaking conventions",
+    "should_trigger": true
+  },
+  {
+    "query": "write a prompt for a product description",
+    "should_trigger": false
+  },
+  {
+    "query": "find me an estate agent in Leeds",
+    "should_trigger": false
+  },
+  {
+    "query": "choose a climbing harness for a beginner",
+    "should_trigger": false
+  }
+]

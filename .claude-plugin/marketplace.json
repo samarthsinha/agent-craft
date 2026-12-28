@@ -1,0 +1,89 @@
+{
+  "name": "agent-craft",
+  "owner": {
+    "name": "Samarth Sinha"
+  },
+  "description": "Professional engineering, design and agent skills",
+  "plugins": [
+    {
+      "name": "ss-foundation",
+      "source": "./skills/foundation",
+      "description": "Cross-stack engineering guidelines and definition of done",
+      "skills": [
+        "."
+      ]
+    },
+    {
+      "name": "ss-backend",
+      "source": "./skills/backend",
+      "description": "Java, Spring, databases and event-driven systems",
+      "skills": [
+        "."
+      ]
+    },
+    {
+      "name": "ss-frontend",
+      "source": "./skills/frontend",
+      "description": "HTML, CSS, JavaScript, TypeScript, React and Next.js",
+      "skills": [
+        "."
+      ]
+    },
+    {
+      "name": "ss-devops",
+      "source": "./skills/devops",
+      "description": "CI/CD, containers, Kubernetes, infrastructure as code and operations",
+      "skills": [
+        "."
+      ]
+    },
+    {
+      "name": "ss-security",
+      "source": "./skills/security",
+      "description": "Security of applications built on language models",
+      "skills": [
+        "."
+      ]
+    },
+    {
+      "name": "ss-design",
+      "source": "./skills/design",
+      "description": "UX, visual design, design systems and HTML prototypes",
+      "skills": [
+        "."
+      ]
+    },
+    {
+      "name": "ss-architect",
+      "source": "./skills/architect",
+      "description": "System design, architecture decisions and reviews",
+      "skills": [
+        "."
+      ]
+    },
+    {
+      "name": "ss-quality",
+      "source": "./skills/quality",
+      "description": "Backend and frontend code review",
+      "skills": [
+        "."
+      ]
+    },
+    {
+      "name": "ss-eval-writer",
+      "source": "./skills/eval-writer",
+      "description": "Evaluations for prompts, agents, RAG and skills",
+      "skills": [
+        "."
+      ]
+    },
+    {
+      "name": "ss-harness-creator",
+      "source": "./skills/harness-creator",
+      "description": "Agent harnesses, tools, context, safety and repository setup",
+      "skills": [
+        "."
+      ]
+    }
+  ]
+}

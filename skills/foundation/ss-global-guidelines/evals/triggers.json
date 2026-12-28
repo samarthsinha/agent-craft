@@ -1,0 +1,26 @@
+[
+  {
+    "query": "add a delete account endpoint to this service",
+    "should_trigger": true
+  },
+  {
+    "query": "fix the bug where the invoice total is off by a cent and add a test",
+    "should_trigger": true
+  },
+  {
+    "query": "write an AGENTS.md with our coding standards",
+    "should_trigger": true
+  },
+  {
+    "query": "what's the difference between REST and gRPC?",
+    "should_trigger": false
+  },
+  {
+    "query": "write a birthday message for my colleague",
+    "should_trigger": false
+  },
+  {
+    "query": "summarise this meeting transcript",
+    "should_trigger": false
+  }
+]

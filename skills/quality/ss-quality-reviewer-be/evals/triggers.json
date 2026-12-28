@@ -1,0 +1,26 @@
+[
+  {
+    "query": "can you look over my PR before I merge, it's the payments service",
+    "should_trigger": true
+  },
+  {
+    "query": "is this migration and repository change safe to ship?",
+    "should_trigger": true
+  },
+  {
+    "query": "audit this controller for security problems",
+    "should_trigger": true
+  },
+  {
+    "query": "review this restaurant for me",
+    "should_trigger": false
+  },
+  {
+    "query": "write the payments service from scratch",
+    "should_trigger": false
+  },
+  {
+    "query": "review my React component",
+    "should_trigger": false
+  }
+]

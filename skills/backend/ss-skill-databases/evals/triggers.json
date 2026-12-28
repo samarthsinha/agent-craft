@@ -1,0 +1,26 @@
+[
+  {
+    "query": "this query takes 9 seconds, here's the EXPLAIN output",
+    "should_trigger": true
+  },
+  {
+    "query": "should comments be embedded in the post document or separate",
+    "should_trigger": true
+  },
+  {
+    "query": "need to rename a column on a table with 200M rows",
+    "should_trigger": true
+  },
+  {
+    "query": "make this HTML table sortable",
+    "should_trigger": false
+  },
+  {
+    "query": "combine these two excel sheets",
+    "should_trigger": false
+  },
+  {
+    "query": "what database does Wikipedia use?",
+    "should_trigger": false
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "query": "Hydration failed because the server rendered HTML didn't match",
+    "should_trigger": true
+  },
+  {
+    "query": "after I save the profile the page still shows the old name, app router",
+    "should_trigger": true
+  },
+  {
+    "query": "upgrade us from next 14 to 16",
+    "should_trigger": true
+  },
+  {
+    "query": "build a Vue component for the date picker",
+    "should_trigger": false
+  },
+  {
+    "query": "explain how chemical chain reactions work",
+    "should_trigger": false
+  },
+  {
+    "query": "create a React Native widget for the lock screen",
+    "should_trigger": false
+  }
+]

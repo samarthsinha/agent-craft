@@ -1,0 +1,26 @@
+[
+  {
+    "query": "how do I know if the new prompt is actually better",
+    "should_trigger": true
+  },
+  {
+    "query": "our RAG bot started giving worse answers after the model change",
+    "should_trigger": true
+  },
+  {
+    "query": "set up tests for the skill I just wrote",
+    "should_trigger": true
+  },
+  {
+    "query": "write junit tests for the tax calculator",
+    "should_trigger": false
+  },
+  {
+    "query": "evaluate this integral",
+    "should_trigger": false
+  },
+  {
+    "query": "prepare an employee performance evaluation",
+    "should_trigger": false
+  }
+]

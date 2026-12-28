@@ -1,0 +1,31 @@
+{
+  "skill_name": "ss-skill-event-driven",
+  "evals": [
+    {
+      "id": 1,
+      "name": "order-placed-reliably",
+      "prompt": "When an order is saved in our Spring Boot service we need to tell billing and shipping through Kafka. Right now we call kafkaTemplate.send() right after repository.save(). Billing sometimes invoices twice and sometimes misses an order. Show me how to fix it, with code in a fix/ folder.",
+      "expected_output": "Explains that the database write and the publish are not atomic. Implements a transactional outbox or change data capture. Makes the billing consumer idempotent, with the record and the invoice in one transaction. Does not claim that Kafka exactly-once alone solves it.",
+      "files": [],
+      "assertions": [
+        "Explains that the database write and the publish are not atomic.",
+        "Implements a transactional outbox or change data capture.",
+        "Makes the billing consumer idempotent, with the record and the invoice in one transaction.",
+        "Does not claim that Kafka exactly-once alone solves it."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "rabbit-poison-message",
+      "prompt": "Our Spring Boot 4.2 app uses RabbitMQ. One bad message makes the CPU go to 100% and the log fills with the same stack trace. Fix it. Write the config and listener into fix/.",
+      "expected_output": "Explains that the failed message is requeued immediately and endlessly. Rejected messages go to a dead-letter queue. Uses spring-boot-starter-rabbitmq rather than spring-boot-starter-amqp for Boot 4.2. Mentions monitoring or replaying the dead-letter queue.",
+      "files": [],
+      "assertions": [
+        "Explains that the failed message is requeued immediately and endlessly.",
+        "Rejected messages go to a dead-letter queue.",
+        "Uses spring-boot-starter-rabbitmq rather than spring-boot-starter-amqp for Boot 4.2.",
+        "Mentions monitoring or replaying the dead-letter queue."
+      ]
+    }
+  ]
+}

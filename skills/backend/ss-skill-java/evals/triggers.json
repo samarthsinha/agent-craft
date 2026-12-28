@@ -1,0 +1,26 @@
+[
+  {
+    "query": "our service hangs on shutdown, here is the thread dump",
+    "should_trigger": true
+  },
+  {
+    "query": "convert these POJOs to something more modern, we're on 21",
+    "should_trigger": true
+  },
+  {
+    "query": "heap keeps growing until the pod gets killed, how do I find the leak",
+    "should_trigger": true
+  },
+  {
+    "query": "why does this javascript closure keep the old value?",
+    "should_trigger": false
+  },
+  {
+    "query": "tips for a java island travel itinerary",
+    "should_trigger": false
+  },
+  {
+    "query": "write a kotlin coroutine that polls an API",
+    "should_trigger": false
+  }
+]

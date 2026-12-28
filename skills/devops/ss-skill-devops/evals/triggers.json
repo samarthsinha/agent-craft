@@ -1,0 +1,26 @@
+[
+  {
+    "query": "pods keep restarting after the last release, exit code 137",
+    "should_trigger": true
+  },
+  {
+    "query": "set up a pipeline so merging to main puts this on AWS",
+    "should_trigger": true
+  },
+  {
+    "query": "our CI takes 40 minutes, can you make it faster",
+    "should_trigger": true
+  },
+  {
+    "query": "rename this Java method and update its callers",
+    "should_trigger": false
+  },
+  {
+    "query": "write a job description for a DevOps engineer",
+    "should_trigger": false
+  },
+  {
+    "query": "make this SQL query faster",
+    "should_trigger": false
+  }
+]

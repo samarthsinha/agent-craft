@@ -1,0 +1,18 @@
+{
+  "skill_name": "ss-quality-reviewer-fe",
+  "evals": [
+    {
+      "id": 1,
+      "name": "search-race-review",
+      "prompt": "Review this component please, is it production ready?\n\n```tsx\n\"use client\";\nimport { useEffect, useState } from \"react\";\nexport function Search() {\n  const [q, setQ] = useState(\"\");\n  const [items, setItems] = useState<any[]>([]);\n  useEffect(() => {\n    fetch(`/api/search?q=${q}`).then(r => r.json()).then(setItems);\n  }, [q]);\n  return <div><input placeholder=\"Search\" onChange={e => setQ(e.target.value)} />\n    {items.map((p, i) => <div key={i} onClick={() => location.href = p.url}>{p.name}</div>)}</div>;\n}\n```",
+      "expected_output": "Reports that an older response can overwrite a newer one. Reports that results cannot be used with a keyboard. Reports missing error handling or loading state. Findings include severity and a specific fix.",
+      "files": [],
+      "assertions": [
+        "Reports that an older response can overwrite a newer one.",
+        "Reports that results cannot be used with a keyboard.",
+        "Reports missing error handling or loading state.",
+        "Findings include severity and a specific fix."
+      ]
+    }
+  ]
+}

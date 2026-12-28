@@ -1,0 +1,33 @@
+{
+  "skill_name": "ss-skill-devops",
+  "evals": [
+    {
+      "id": 1,
+      "name": "harden-deploy-workflow",
+      "prompt": "Review and rewrite this GitHub Actions workflow for a private repo, output to fix/deploy.yml.\n\non: push\njobs:\n  deploy:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@main\n      - run: echo \"Deploying ${{ github.event.head_commit.message }}\"\n      - run: docker build -t acme/orders:latest . && docker push acme/orders:latest\n        env:\n          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_KEY }}\n          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET }}\n      - run: ./deploy.sh production",
+      "expected_output": "Replaces the static AWS keys with short-lived credentials through OIDC. Removes the script injection through the commit message, for example with an env variable. Pins actions to a full commit SHA or uses a workflow lockfile. Deploys only from the main branch, not from every push. Deploys an immutable image reference such as a digest instead of latest. Sets least-privilege permissions for the workflow token.",
+      "files": [],
+      "assertions": [
+        "Replaces the static AWS keys with short-lived credentials through OIDC.",
+        "Removes the script injection through the commit message, for example with an env variable.",
+        "Pins actions to a full commit SHA or uses a workflow lockfile.",
+        "Deploys only from the main branch, not from every push.",
+        "Deploys an immutable image reference such as a digest instead of latest.",
+        "Sets least-privilege permissions for the workflow token."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "errors-on-every-rollout",
+      "prompt": "Every time we deploy our Spring Boot service to Kubernetes, users get 502s for about 20 seconds. 2 replicas, default settings, liveness and readiness both call /actuator/health which also checks the database. Explain why and write the fixed manifest to fix/deployment.yaml.",
+      "expected_output": "Explains that endpoint removal and SIGTERM happen concurrently, so pods still receive traffic while stopping. Adds a preStop delay and a termination grace period longer than the delay plus the application's shutdown time. Liveness no longer depends on the database. Suggests verifying with traffic during a rollout restart.",
+      "files": [],
+      "assertions": [
+        "Explains that endpoint removal and SIGTERM happen concurrently, so pods still receive traffic while stopping.",
+        "Adds a preStop delay and a termination grace period longer than the delay plus the application's shutdown time.",
+        "Liveness no longer depends on the database.",
+        "Suggests verifying with traffic during a rollout restart."
+      ]
+    }
+  ]
+}

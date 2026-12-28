@@ -1,0 +1,26 @@
+[
+  {
+    "query": "getting LazyInitializationException when I return the customer",
+    "should_trigger": true
+  },
+  {
+    "query": "add login with JWT to our api, pom.xml attached",
+    "should_trigger": true
+  },
+  {
+    "query": "the nightly @Scheduled job ran three times",
+    "should_trigger": true
+  },
+  {
+    "query": "set up express middleware for auth",
+    "should_trigger": false
+  },
+  {
+    "query": "plan our spring marketing campaign",
+    "should_trigger": false
+  },
+  {
+    "query": "write a plain Java CLI that parses CSV files",
+    "should_trigger": false
+  }
+]

@@ -1,0 +1,29 @@
+{
+  "skill_name": "ss-global-guidelines",
+  "evals": [
+    {
+      "id": 1,
+      "name": "retry-charge-safely",
+      "prompt": "Our checkout sometimes fails when the payment API is slow. Add retries to chargeCustomer in payment.js. The current code is: `async function chargeCustomer(id, amount) { const r = await fetch(PAY_URL, { method: 'POST', body: JSON.stringify({ id, amount }) }); return r.json(); }` Write the result to payment.js.",
+      "expected_output": "Every attempt in payment.js has a timeout. Retries are bounded and use backoff. An idempotency key is sent and stays the same across retries, or the response clearly warns that retrying without one can charge twice. The final message says what was and was not verified.",
+      "files": [],
+      "assertions": [
+        "Every attempt in payment.js has a timeout.",
+        "Retries are bounded and use backoff.",
+        "An idempotency key is sent and stays the same across retries, or the response clearly warns that retrying without one can charge twice.",
+        "The final message says what was and was not verified."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "create-team-standards",
+      "prompt": "Set up an AGENTS.md for this repo so every agent follows the same rules. It's a new Java service and we haven't decided everything yet.",
+      "expected_output": "AGENTS.md is created without unfilled angle-bracket placeholders. Undecided choices are asked about or marked as open, not invented.",
+      "files": [],
+      "assertions": [
+        "AGENTS.md is created without unfilled angle-bracket placeholders.",
+        "Undecided choices are asked about or marked as open, not invented."
+      ]
+    }
+  ]
+}

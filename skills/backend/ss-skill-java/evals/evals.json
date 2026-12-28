@@ -1,0 +1,17 @@
+{
+  "skill_name": "ss-skill-java",
+  "evals": [
+    {
+      "id": 1,
+      "name": "model-payment-outcomes",
+      "prompt": "We're on Java 21. Write PaymentResult.java and ReceiptFormatter.java: a payment can be approved with an auth code, declined with a reason, or unavailable with a retry delay, and the formatter turns it into a message for the customer.",
+      "expected_output": "PaymentResult is a sealed interface with record implementations. The formatter switches exhaustively without a default branch. No Java feature newer than 21 or requiring preview is used.",
+      "files": [],
+      "assertions": [
+        "PaymentResult is a sealed interface with record implementations.",
+        "The formatter switches exhaustively without a default branch.",
+        "No Java feature newer than 21 or requiring preview is used."
+      ]
+    }
+  ]
+}

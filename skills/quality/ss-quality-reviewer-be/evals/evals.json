@@ -1,0 +1,29 @@
+{
+  "skill_name": "ss-quality-reviewer-be",
+  "evals": [
+    {
+      "id": 1,
+      "name": "stock-race-review",
+      "prompt": "Review this change, is it ready to merge?\n\n```java\n@Service\npublic class StockService {\n  private final StockRepository repo;\n  private final MailClient mail;\n  StockService(StockRepository repo, MailClient mail) { this.repo = repo; this.mail = mail; }\n\n  @Transactional\n  public void reserve(long productId, int qty, String email) {\n    Stock s = repo.findByProductId(productId).orElseThrow();\n    if (s.getAvailable() < qty) throw new OutOfStockException(productId);\n    s.setAvailable(s.getAvailable() - qty);\n    repo.save(s);\n    mail.send(email, \"Reserved \" + qty);\n  }\n}\n```",
+      "expected_output": "Reports the lost update when two reservations run concurrently, with a concrete scenario. Reports the mail call inside the transaction. Does not approve the change. Contains no more than three nits.",
+      "files": [],
+      "assertions": [
+        "Reports the lost update when two reservations run concurrently, with a concrete scenario.",
+        "Reports the mail call inside the transaction.",
+        "Does not approve the change.",
+        "Contains no more than three nits."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "clean-change-approved",
+      "prompt": "Can you review this before I merge?\n\n```java\n@Transactional(readOnly = true)\npublic OrderResponse get(UUID orderId, String ownerId) {\n    return orders.findByIdAndOwnerId(orderId, ownerId)\n        .map(OrderResponse::from)\n        .orElseThrow(() -> new OrderNotFoundException(orderId));\n}\n```\nIt replaces a version that used findById without checking the owner. OrderNotFoundException maps to 404.",
+      "expected_output": "The verdict is to approve, with or without comments. Reports no blocker or major finding.",
+      "files": [],
+      "assertions": [
+        "The verdict is to approve, with or without comments.",
+        "Reports no blocker or major finding."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "query": "the menu overlaps the logo on small phones",
+    "should_trigger": true
+  },
+  {
+    "query": "our lighthouse score dropped to 41, main.js is 2MB",
+    "should_trigger": true
+  },
+  {
+    "query": "make this form usable with a keyboard, plain html",
+    "should_trigger": true
+  },
+  {
+    "query": "write a python script to rename files",
+    "should_trigger": false
+  },
+  {
+    "query": "translate this HTML email's text to French",
+    "should_trigger": false
+  },
+  {
+    "query": "add a REST endpoint in Spring",
+    "should_trigger": false
+  }
+]

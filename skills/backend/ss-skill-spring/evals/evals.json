@@ -1,0 +1,32 @@
+{
+  "skill_name": "ss-skill-spring",
+  "evals": [
+    {
+      "id": 1,
+      "name": "order-endpoint-boot-4",
+      "prompt": "Create a pom.xml and the classes for a small Spring Boot 4.1 service with GET /api/orders/{id}. Customers log in with JWTs and must only see their own orders. Orders are in Postgres. Include tests.",
+      "expected_output": "The build uses Spring Boot 4 starter names such as spring-boot-starter-webmvc. The query or service restricts the order to the authenticated owner. A test covers a customer requesting another customer's order. The JPA entity is not returned from the controller. No use of the removed MockBean annotation.",
+      "files": [],
+      "assertions": [
+        "The build uses Spring Boot 4 starter names such as spring-boot-starter-webmvc.",
+        "The query or service restricts the order to the authenticated owner.",
+        "A test covers a customer requesting another customer's order.",
+        "The JPA entity is not returned from the controller.",
+        "No use of the removed MockBean annotation."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "nightly-batch-restart",
+      "prompt": "We have a Spring Boot 4.2 service running 3 replicas. Every night it must settle yesterday's payments (about 2 million rows in Postgres) into a settlements table, and if it dies halfway it should carry on. Write the code and config.",
+      "expected_output": "Uses spring-boot-starter-batch-jdbc or otherwise persists job metadata in the database. The business date is an identifying job parameter, with no random or timestamp parameter that defeats restart. Only one replica runs the job, through a lock or an external scheduler. Writing the same payment twice does not create two settlements.",
+      "files": [],
+      "assertions": [
+        "Uses spring-boot-starter-batch-jdbc or otherwise persists job metadata in the database.",
+        "The business date is an identifying job parameter, with no random or timestamp parameter that defeats restart.",
+        "Only one replica runs the job, through a lock or an external scheduler.",
+        "Writing the same payment twice does not create two settlements."
+      ]
+    }
+  ]
+}
