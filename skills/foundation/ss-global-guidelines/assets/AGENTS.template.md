@@ -47,6 +47,13 @@ For more detail use the skill `ss-global-guidelines`, plus the ss-* skill for th
 | Branches and commits | <e.g. short-lived branches, Conventional Commits> |
 | Design system | <path to DESIGN.md, or none> |
 
+## Code to imitate
+
+New code should look like these. Read the matching one first.
+
+- `<path to a service class>`: <what is typical about it>
+- `<path to a test>`: <naming, fixtures, assertion style>
+
 ## Layout
 
 - `<path>`: <what it owns, and what must not depend on it>

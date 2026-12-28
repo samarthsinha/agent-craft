@@ -12,6 +12,33 @@
         "The formatter switches exhaustively without a default branch.",
         "No Java feature newer than 21 or requiring preview is used."
       ]
+    },
+    {
+      "id": 2,
+      "name": "growing-switch-and-constants",
+      "prompt": "Java 21. PriceService.java has `switch (carrier)` on a string in price(), eta() and label(); each carrier calls its own HTTP client, and we add a carrier every month. The number 3 also appears twice: `if (attempts > 3) lockAccount()` and `for (int i = 0; i < 3; i++) upload()`. Refactor into fix/ and explain the choices.",
+      "expected_output": "Replaces the repeated switches with one interface and an implementation per carrier, so that a new carrier needs no edits to existing methods. An unknown carrier produces an explicit error. Names the pattern used and the problem it solves here. Uses two separately named constants for the two threes and explains that they change for different reasons. Collaborators are passed through constructors.",
+      "files": [],
+      "assertions": [
+        "Replaces the repeated switches with one interface and an implementation per carrier, so that a new carrier needs no edits to existing methods.",
+        "An unknown carrier produces an explicit error.",
+        "Names the pattern used and the problem it solves here.",
+        "Uses two separately named constants for the two threes and explains that they change for different reasons.",
+        "Collaborators are passed through constructors."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "secure-log4j-setup",
+      "prompt": "Set up Log4j logging for our Spring Boot 4.2 service in fix/: JSON output, safe for a payments product, with trace IDs. Show the pom changes, the config, and a logging example for a declined card.",
+      "expected_output": "Excludes the default logging starter and adds the Log4j 2 starter, with a single backend left. Produces JSON output or encodes line breaks, and explains that this prevents log injection. The example logs an internal identifier and no card number, token or request body. Puts trace IDs in the logs through a tracing setup or MDC.",
+      "files": [],
+      "assertions": [
+        "Excludes the default logging starter and adds the Log4j 2 starter, with a single backend left.",
+        "Produces JSON output or encodes line breaks, and explains that this prevents log injection.",
+        "The example logs an internal identifier and no card number, token or request body.",
+        "Puts trace IDs in the logs through a tracing setup or MDC."
+      ]
     }
   ]
 }

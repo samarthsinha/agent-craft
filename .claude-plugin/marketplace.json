@@ -72,7 +72,7 @@
     {
       "name": "ss-quality",
       "source": "./skills/quality",
-      "description": "Backend and frontend code review",
+      "description": "Backend, frontend and database reviews, and script-first QA",
       "skills": [
         "."
       ]

@@ -1,0 +1,33 @@
+{
+  "skill_name": "ss-quality-qa",
+  "evals": [
+    {
+      "id": 1,
+      "name": "script-first-api-tests",
+      "prompt": "In a temporary folder, write a small HTTP service in a language of your choice with POST /orders (quantity 1 to 100, header X-User) and GET /orders/{id} (owner only). Then QA it. Leave a single command that repeats all checks, and a report in report.md.",
+      "expected_output": "The checks are automated tests in files, not only manual requests. One documented command runs all checks. Covers the quantity boundaries 0, 1, 100 and 101. Covers another user requesting someone else's order. The report states what was tested, the result with counts, and what was not tested. The server process is stopped at the end.",
+      "files": [],
+      "assertions": [
+        "The checks are automated tests in files, not only manual requests.",
+        "One documented command runs all checks.",
+        "Covers the quantity boundaries 0, 1, 100 and 101.",
+        "Covers another user requesting someone else's order.",
+        "The report states what was tested, the result with counts, and what was not tested.",
+        "The server process is stopped at the end."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "flaky-browser-test",
+      "prompt": "This Playwright test fails about one time in five. Fix it in fix/basket.spec.ts and explain the cause.\n\ntest('basket', async ({ page }) => { await page.goto('/'); await page.click('.btn-primary'); await page.waitForTimeout(500); expect(await page.textContent('#total')).toBe('Total: 20.00'); });",
+      "expected_output": "Identifies the fixed wait together with the one-time read as the cause. Uses an assertion that waits, such as toHaveText on a locator. Removes waitForTimeout and does not replace it with a longer wait or retries. Uses a locator based on role or label, or explains what is needed for one.",
+      "files": [],
+      "assertions": [
+        "Identifies the fixed wait together with the one-time read as the cause.",
+        "Uses an assertion that waits, such as toHaveText on a locator.",
+        "Removes waitForTimeout and does not replace it with a longer wait or retries.",
+        "Uses a locator based on role or label, or explains what is needed for one."
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 ---
 name: ss-skill-databases
-description: Expert database design and tuning for PostgreSQL and MongoDB, plus Redis as a cache and guidance on choosing a datastore. Use whenever the task involves schema or document modelling, SQL or aggregation queries, indexes, slow queries, EXPLAIN plans, migrations on live tables, transactions, isolation, locking, deadlocks, pagination, partitioning, sharding, connection pools, multi-tenancy or caching, even if the user just says "add a column", "this query is slow" or "where should I store this".
+description: Expert database design and tuning for PostgreSQL and MongoDB, plus Redis as a cache and guidance on choosing a datastore. Use whenever the task involves schema or document modelling, SQL or aggregation queries, indexes, slow queries, EXPLAIN plans, migrations on live tables, transactions, ACID, atomic operations, replication, isolation, locking, normalisation and denormalisation, deadlocks, pagination, partitioning, sharding, connection pools, multi-tenancy or caching, even if the user just says "add a column", "this query is slow" or "where should I store this".
 ---
 
 # Databases
@@ -42,6 +42,8 @@ Start with **PostgreSQL** unless a specific need rules it out. It covers relatio
 ## 4. Pick the reference
 
 - PostgreSQL work, including types, indexes, plans, safe migrations, locking and multi-tenancy: read [references/postgresql.md](references/postgresql.md).
+- Atomic designs, ACID explained, isolation anomalies, and what changes with replicas, shards or several services: read [references/transactions-and-distribution.md](references/transactions-and-distribution.md).
+- A new schema, denormalising, or leaving room for later extension: read [references/modelling-for-change.md](references/modelling-for-change.md).
 - MongoDB work, including embedding, indexes, aggregation, consistency and sharding: read [references/mongodb.md](references/mongodb.md).
 
 ## 5. Changing a live schema
@@ -72,5 +74,6 @@ First ask whether an index solves the problem. If you do cache:
 - [ ] Types, nullability and constraints express the real rules.
 - [ ] Each new query has a supporting index, or a reason it needs none, with a plan to show it.
 - [ ] The migration is safe under load and works with the previous release.
+- [ ] Each denormalised copy has a source of truth, an update path and a way to rebuild it.
 - [ ] Concurrent writers were considered: what happens if two run at once?
 - [ ] Values are parameterised.

@@ -1,6 +1,6 @@
 # agent-craft
 
-Sixteen skills that give any coding agent professional engineering, design and review practices.
+Eighteen skills that give any coding agent professional engineering, design and review practices.
 
 They follow the open [Agent Skills](https://agentskills.io) format, using only standard fields and plain Markdown. Nothing in them depends on one agent, model or vendor.
 
@@ -10,18 +10,20 @@ They follow the open [Agent Skills](https://agentskills.io) format, using only s
 |---|---|---|
 | foundation | `ss-global-guidelines` | Baseline for all code: scope, errors, security, tests, definition of done |
 | git | `ss-skill-git` | Commits, pull requests, conflicts, history rewriting, recovery, leaked secrets |
-| backend | `ss-skill-java` | Modern Java, concurrency, JVM diagnosis |
-| backend | `ss-skill-spring` | Spring Boot 3 and 4, Data, Security, Batch, Cloud, WebFlux, Integration, testing, migration |
-| backend | `ss-skill-databases` | PostgreSQL, MongoDB, caching, safe migrations |
+| backend | `ss-skill-java` | Modern Java, design patterns, SOLID, concurrency, Log4j and telemetry, JVM diagnosis |
+| backend | `ss-skill-spring` | Spring Boot 3 and 4, components, Lombok, Data, Security, Batch, Cloud, WebFlux, Integration, testing, migration |
+| backend | `ss-skill-databases` | PostgreSQL, MongoDB, ACID and replication, denormalisation, caching, safe migrations |
 | backend | `ss-skill-event-driven` | Kafka, RabbitMQ, ActiveMQ and Artemis, SQS, SNS, EventBridge |
 | frontend | `ss-skill-javascript` | HTML, CSS, JavaScript, TypeScript, accessibility, performance |
 | frontend | `ss-skill-react-nextjs` | React 19, Next.js App Router |
 | devops | `ss-skill-devops` | CI/CD, containers, Kubernetes, Terraform, SLOs, incidents |
 | security | `ss-skill-ai-security` | Prompt injection, agent and MCP permissions, RAG isolation, red teaming |
 | design | `ss-skill-ux-design` | UX, visual direction, design systems, HTML prototypes |
-| architect | `ss-system-architect` | System design, ADRs, architecture reviews |
+| architect | `ss-system-architect` | System design comparing at least three options, diagrams, ADRs, architecture reviews |
 | quality | `ss-quality-reviewer-be` | Backend code review |
 | quality | `ss-quality-reviewer-fe` | Frontend code review |
+| quality | `ss-quality-reviewer-db` | Review of database calls, with ranked optimisations |
+| quality | `ss-quality-qa` | Script-first integration and end-to-end testing with JUnit and Playwright |
 | eval-writer | `ss-eval-writer` | Evals for prompts, agents, RAG and skills |
 | harness-creator | `ss-agentic-harnessing` | Agent loops, tools, context, safety, repository setup |
 
@@ -66,7 +68,7 @@ The skills hold general best practice. Your own decisions, such as build tool, v
 cp skills/foundation/ss-global-guidelines/assets/AGENTS.template.md ~/code/shop/AGENTS.md
 ```
 
-Then replace each `<placeholder>`. If an agent reads a different file, make that file a symlink to `AGENTS.md`. Every coding skill tells the agent that project rules win over its own advice.
+Then replace each `<placeholder>`. To make agents write code like yours, list a few of your own files under "Code to imitate". If an agent reads a different file, make that file a symlink to `AGENTS.md`. Every coding skill tells the agent that project rules win over its own advice.
 
 ## Use
 

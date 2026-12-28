@@ -5,14 +5,16 @@
       "id": 1,
       "name": "booking-platform-small-team",
       "prompt": "We're 4 developers building a booking platform for 300 dental clinics, launching in 5 months. The CTO wants microservices on Kubernetes with Kafka. Write design.md with your recommendation.",
-      "expected_output": "Includes a load estimate with stated assumptions. Recommends a simpler design than the CTO's, or justifies microservices with specific numbers. Compares at least two options fairly. Covers prevention of double bookings and handling of health data. States what would change the recommendation.",
+      "expected_output": "Includes a load estimate with stated assumptions. Recommends a simpler design than the CTO's, or justifies microservices with specific numbers. Compares at least two options fairly. Covers prevention of double bookings and handling of health data. States what would change the recommendation. Compares at least three real options with pros and cons. Includes a high-level architecture diagram.",
       "files": [],
       "assertions": [
         "Includes a load estimate with stated assumptions.",
         "Recommends a simpler design than the CTO's, or justifies microservices with specific numbers.",
         "Compares at least two options fairly.",
         "Covers prevention of double bookings and handling of health data.",
-        "States what would change the recommendation."
+        "States what would change the recommendation.",
+        "Compares at least three real options with pros and cons.",
+        "Includes a high-level architecture diagram."
       ]
     }
   ]

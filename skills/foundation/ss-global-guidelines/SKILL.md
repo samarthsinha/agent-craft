@@ -23,6 +23,28 @@ Look for the project's own standards in `AGENTS.md` or the file it points to, an
 - Add an abstraction when a second real caller exists. One implementation behind an interface "for flexibility" is cost with no return, except at a boundary you must fake in tests or swap by configuration.
 - Prefer the platform and libraries already present. A new dependency needs a reason: what it saves, its maintenance state, its licence.
 
+## Design
+
+Aim for SOLID in object-oriented code, and for the same ideas at module level elsewhere. Each principle answers a problem you can point to:
+
+| Principle | In practice | Sign that it is broken |
+|---|---|---|
+| Single responsibility | One reason to change per class or module | You need "and" to describe it; unrelated tests break together |
+| Open-closed | A new case is a new type or entry, not another edit to a working branch | The same `switch` or `if` chain is edited in several places for each new case |
+| Liskov substitution | A subtype keeps every promise of its parent | Overrides that throw "not supported", or callers that check the concrete type |
+| Interface segregation | Callers depend only on the methods they use | Implementations full of empty methods |
+| Dependency inversion | Business rules receive their collaborators and don't construct clients, clocks or repositories | A test needs a network, or patches a global |
+
+These don't override the abstraction rule under Scope. Split or abstract when the sign is present, not in case it appears. Prefer composition to inheritance.
+
+**Constants.** Give a repeated literal one named constant, named for its meaning (`MAX_LOGIN_ATTEMPTS`, not `THREE`), in the narrowest scope that covers its uses. Exceptions:
+
+- **Equal by coincidence.** If two uses could change for different reasons, give each its own constant even though the values match today. Ask: "if this one changes, must the other?"
+- **Clearer in place.** `0`, `1`, an empty string, a message used once, and expected values in tests, which should be spelled out so that a wrong constant is caught.
+- **Differs by environment.** That is configuration, not a constant.
+
+Before changing an existing shared constant, look at every use. If only some should change, split it.
+
 ## Correctness
 
 - **Validate at the boundary, trust inside.** Parse external input (HTTP, messages, files, env) into typed values once. Repeated defensive checks deep in the code obscure which layer is responsible.

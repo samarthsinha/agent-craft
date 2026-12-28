@@ -1,6 +1,6 @@
 ---
 name: ss-skill-spring
-description: Expert Spring Boot and the Spring ecosystem - Spring Framework, MVC, WebFlux, Data JPA, JDBC, Security, transactions, validation, Actuator, Spring Cloud, Gateway, Spring Batch, Spring Integration, scheduling, caching, and testing with Testcontainers. For Kafka, RabbitMQ, JMS or SQS also use ss-skill-event-driven. Use whenever the task builds, changes, debugs, tests, secures or upgrades a Spring application, including REST APIs, controllers, services, repositories, "bean not found" or LazyInitializationException errors, N+1 queries, JWT or OAuth2 setup, and Spring Boot 2 or 3 to 4 migrations, even if the user only says "add an endpoint" in a Spring project.
+description: Expert Spring Boot and the Spring ecosystem - Spring Framework, MVC, WebFlux, Data JPA, JDBC, Security, transactions, validation, components and Lombok, Actuator, Spring Cloud, Gateway, Spring Batch, Spring Integration, scheduling, caching, and testing with Testcontainers. For Kafka, RabbitMQ, JMS or SQS also use ss-skill-event-driven. Use whenever the task builds, changes, debugs, tests, secures or upgrades a Spring application, including REST APIs, controllers, services, repositories, "bean not found" or LazyInitializationException errors, N+1 queries, JWT or OAuth2 setup, and Spring Boot 2 or 3 to 4 migrations, even if the user only says "add an endpoint" in a Spring project.
 ---
 
 # Spring
@@ -42,6 +42,8 @@ com.acme.orders/
 - Controllers hold no business logic. Services know nothing about `HttpServletRequest`.
 - Never expose entities through the API. It couples clients to the schema, triggers lazy loading during serialisation, and allows mass assignment on input.
 - Bind settings to a validated `@ConfigurationProperties` record rather than scattering `@Value`; bad configuration then fails at startup.
+
+Read [references/components-and-lombok.md](references/components-and-lombok.md) when choosing between `@Component`, `@Service` and `@Bean`, resolving a missing, duplicate or circular bean, or working in a project that uses Lombok. In particular, never put `@Data` on a JPA entity.
 
 ## 3. Web API
 
@@ -108,6 +110,7 @@ Read the matching reference before writing code, because defaults here cause sil
 ## 7. Resilience and observability
 
 - Timeouts first, then bounded retries on idempotent calls, then circuit breakers. A retry without a timeout makes things worse.
+- When logging or telemetry is requested, ss-skill-java has the setup in its `logging-and-telemetry` reference: Log4j 2 or Logback, safe structured logs, and OpenTelemetry export.
 - Micrometer for metrics with low-cardinality tags. Never tag by user ID.
 - Separate liveness from readiness. Liveness must not check the database, or a database blip restarts every instance.
 - Set `server.shutdown=graceful` (the default since Boot 3.4), with a termination period longer than the shutdown timeout.

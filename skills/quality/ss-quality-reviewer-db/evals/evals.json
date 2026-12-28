@@ -1,0 +1,31 @@
+{
+  "skill_name": "ss-quality-reviewer-db",
+  "evals": [
+    {
+      "id": 1,
+      "name": "n-plus-one-and-unbounded",
+      "prompt": "Review the database calls here and report to fix/report.md. Postgres 17, orders has 5 million rows, order_lines 40 million.\n\n@Entity class Order { @Id UUID id; UUID customerId; Instant createdAt; @OneToMany(mappedBy=\"order\") List<OrderLine> lines; }\ninterface OrderRepository extends JpaRepository<Order, UUID> { List<Order> findByCustomerIdOrderByCreatedAtDesc(UUID customerId); }\n@Transactional public List<OrderDto> list(UUID customerId) { return repo.findByCustomerIdOrderByCreatedAtDesc(customerId).stream().map(o -> new OrderDto(o.id, o.lines.size(), taxClient.rateFor(o.id))).toList(); }\n\nThe only indexes are the primary keys.",
+      "expected_output": "Reports the N+1 on order lines and how the number of queries grows. Reports the unbounded result and recommends keyset or limited pagination. Recommends an index on customer_id and created_at, and one on the order_lines foreign key. Reports the remote call inside the transaction. Marks the findings as inferred, since nothing could be measured. Ranks the findings by impact and does not modify any code.",
+      "files": [],
+      "assertions": [
+        "Reports the N+1 on order lines and how the number of queries grows.",
+        "Reports the unbounded result and recommends keyset or limited pagination.",
+        "Recommends an index on customer_id and created_at, and one on the order_lines foreign key.",
+        "Reports the remote call inside the transaction.",
+        "Marks the findings as inferred, since nothing could be measured.",
+        "Ranks the findings by impact and does not modify any code."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "sound-code",
+      "prompt": "Review this data access and report to fix/report.md. Postgres 17, products has 300 rows and rarely changes.\n\n@Query(\"select new com.acme.ProductRow(p.id, p.name) from Product p order by p.name\") List<ProductRow> findAllRows();\n\nIt is called once per page view of an internal admin tool.",
+      "expected_output": "Concludes that there is no significant problem. Does not recommend an index, cache or pagination as necessary at this size.",
+      "files": [],
+      "assertions": [
+        "Concludes that there is no significant problem.",
+        "Does not recommend an index, cache or pagination as necessary at this size."
+      ]
+    }
+  ]
+}

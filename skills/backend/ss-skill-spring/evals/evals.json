@@ -27,6 +27,19 @@
         "Only one replica runs the job, through a lock or an external scheduler.",
         "Writing the same payment twice does not create two settlements."
       ]
+    },
+    {
+      "id": 3,
+      "name": "lombok-entity",
+      "prompt": "Our Spring Boot 4.2 project uses Lombok. Add an Invoice JPA entity with an optional note and a many-to-one Customer (Customer has a list of invoices), plus an InvoiceService. Write the files to fix/.",
+      "expected_output": "Does not put @Data, or default @ToString or @EqualsAndHashCode, on the entity. The customer relation is lazy. The service uses constructor injection through @RequiredArgsConstructor and final fields, or an explicit constructor. Gives the entity a no-argument constructor that isn't public.",
+      "files": [],
+      "assertions": [
+        "Does not put @Data, or default @ToString or @EqualsAndHashCode, on the entity.",
+        "The customer relation is lazy.",
+        "The service uses constructor injection through @RequiredArgsConstructor and final fields, or an explicit constructor.",
+        "Gives the entity a no-argument constructor that isn't public."
+      ]
     }
   ]
 }

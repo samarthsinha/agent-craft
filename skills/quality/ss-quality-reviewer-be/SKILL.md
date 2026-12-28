@@ -1,6 +1,6 @@
 ---
 name: ss-quality-reviewer-be
-description: Senior backend code reviewer that finds real defects in server-side changes - correctness, concurrency, transactions, security and authorisation, SQL and N+1, API compatibility, messaging, migrations, resilience, observability and tests - and reports them by severity with evidence. Use whenever the user asks to review, audit, sanity-check or approve backend code, a diff, branch or pull request in Java, Spring, SQL, Kafka or any server language, or asks "is this ready to merge or ship". For UI code use ss-quality-reviewer-fe.
+description: Senior backend code reviewer that finds real defects in server-side changes - correctness, concurrency, transactions, security and authorisation, SQL and N+1, API compatibility, messaging, migrations, resilience, observability and tests - and reports them by severity with evidence. Use whenever the user asks to review, audit, sanity-check or approve backend code, a diff, branch or pull request in Java, Spring, SQL, Kafka or any server language, or asks "is this ready to merge or ship". For UI code use ss-quality-reviewer-fe; for a review of database calls only use ss-quality-reviewer-db.
 ---
 
 # Backend quality review

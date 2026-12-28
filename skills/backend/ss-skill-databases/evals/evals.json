@@ -13,6 +13,32 @@
         "A lock timeout is set.",
         "The answer considers the old application version, which does not write channel, still running."
       ]
+    },
+    {
+      "id": 2,
+      "name": "atomic-transfer-multi-node",
+      "prompt": "Explain how to make a money transfer between two accounts atomic in PostgreSQL, and what changes when we add an asynchronous standby with automatic failover. Write it to fix/transfer.md with SQL.",
+      "expected_output": "Uses one transaction with conditional updates or row locks, and checks that rows were affected. Makes retries safe with an idempotency key backed by a unique constraint. Separates atomicity from isolation and names the isolation level it relies on. States that a transaction acknowledged before replication can be lost on failover, and gives synchronous replication with its cost as the remedy. Addresses the case where the client doesn't know whether the commit succeeded.",
+      "files": [],
+      "assertions": [
+        "Uses one transaction with conditional updates or row locks, and checks that rows were affected.",
+        "Makes retries safe with an idempotency key backed by a unique constraint.",
+        "Separates atomicity from isolation and names the isolation level it relies on.",
+        "States that a transaction acknowledged before replication can be lost on failover, and gives synchronous replication with its cost as the remedy.",
+        "Addresses the case where the client doesn't know whether the commit succeeded."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "denormalise-or-not",
+      "prompt": "Our order list joins orders, customers and lines on Postgres and takes 900 ms for big customers. A colleague wants to copy customer_name and total into orders. Should we? Write fix/decision.md.",
+      "expected_output": "Asks for or examines the query plan and indexes before recommending denormalisation. If a copy is recommended, names its source of truth, its update path and a way to rebuild or reconcile it. Distinguishes historical facts, such as the price at order time, from duplicated data.",
+      "files": [],
+      "assertions": [
+        "Asks for or examines the query plan and indexes before recommending denormalisation.",
+        "If a copy is recommended, names its source of truth, its update path and a way to rebuild or reconcile it.",
+        "Distinguishes historical facts, such as the price at order time, from duplicated data."
+      ]
     }
   ]
 }

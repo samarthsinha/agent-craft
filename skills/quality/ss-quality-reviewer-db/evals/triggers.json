@@ -1,0 +1,34 @@
+[
+  {
+    "query": "are our repository queries efficient? have a look",
+    "should_trigger": true
+  },
+  {
+    "query": "why does this endpoint run 200 queries",
+    "should_trigger": true
+  },
+  {
+    "query": "audit our Hibernate mappings for performance problems",
+    "should_trigger": true
+  },
+  {
+    "query": "suggest optimisations for the database calls in the billing module",
+    "should_trigger": true
+  },
+  {
+    "query": "design a schema for a booking app",
+    "should_trigger": false
+  },
+  {
+    "query": "review this pull request before I merge",
+    "should_trigger": false
+  },
+  {
+    "query": "add a column to the users table",
+    "should_trigger": false
+  },
+  {
+    "query": "review our database vendor's contract",
+    "should_trigger": false
+  }
+]

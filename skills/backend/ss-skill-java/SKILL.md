@@ -1,6 +1,6 @@
 ---
 name: ss-skill-java
-description: Expert modern Java (17, 21, 25 and later) - writing, refactoring, modernising and debugging production Java code, including records, sealed types, pattern matching, streams, virtual threads, concurrency, exceptions, collections, generics, null-safety, JVM performance, Maven or Gradle builds, and JUnit tests. Use whenever the task creates or edits .java files, a pom.xml or build.gradle, or involves a Java stack trace, thread dump, memory leak or GC problem, even when the user doesn't say "best practices". For Spring-specific work also use ss-skill-spring.
+description: Expert modern Java (17, 21, 25 and later) - writing, refactoring, modernising and debugging production Java code, including design patterns, SOLID, records, sealed types, pattern matching, streams, virtual threads, concurrency, exceptions, collections, generics, null-safety, JVM performance, Maven or Gradle builds, and JUnit tests. Use whenever the task creates or edits .java files, a pom.xml or build.gradle, or involves a Java stack trace, thread dump, memory leak or GC problem, or Log4j, Logback or OpenTelemetry setup, even when the user doesn't say "best practices". For Spring-specific work also use ss-skill-spring.
 ---
 
 # Java
@@ -45,6 +45,10 @@ String describe(PaymentResult result) {
 }
 ```
 
+**Interfaces and patterns.** Add an interface where there are several implementations, a boundary to fake in tests, or a contract other modules depend on. A lone `OrderServiceImpl` behind `OrderService` adds nothing. Use a design pattern when the code already has the problem it solves, and prefer the modern form: a lambda is often the whole Strategy.
+
+Read [references/design-and-patterns.md](references/design-and-patterns.md) before introducing or refactoring towards a pattern, when a class has grown several responsibilities, or when asked about Gang of Four patterns, SOLID or constants.
+
 ## 3. Everyday rules
 
 **Nulls.** Return `Optional` from lookups that may find nothing. Don't use it for fields or parameters. Return empty collections, never `null`. Where the project uses JSpecify, put `@NullMarked` on the package and mark only the exceptions `@Nullable`.
@@ -63,7 +67,7 @@ String describe(PaymentResult result) {
 
 **Dependencies.** Constructor injection, `final` fields, no static mutable state.
 
-**Logging.** SLF4J with placeholders, and the exception as the last argument: `log.error("Charge failed orderId={}", id, e)`.
+**Logging.** SLF4J with placeholders, and the exception as the last argument: `log.error("Charge failed orderId={}", id, e)`. Never log secrets, tokens, whole request bodies or personal data. Read [references/logging-and-telemetry.md](references/logging-and-telemetry.md) when setting up Log4j or Logback, handling sensitive or user-supplied values in logs, or adding metrics and traces.
 
 ## 4. Concurrency
 

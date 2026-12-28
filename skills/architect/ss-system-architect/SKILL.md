@@ -37,7 +37,7 @@ Depart from these with a stated reason:
 2. Sketch context and containers (C4 levels 1 and 2).
 3. Walk the critical flows end to end, first succeeding, then with each dependency slow, down, or answering twice.
 4. Decide data ownership, consistency and contracts.
-5. Compare **at least two real options** for each costly decision, including "do nothing" or "buy" where relevant.
+5. Compare **at least three real options** for the overall solution and for each decision that is costly to reverse, with pros and cons. "Do nothing", "buy" and "extend what exists" count. If fewer than three are viable, say what ruled the others out instead of inventing weak ones.
 6. Plan delivery in increments that each provide value. Test the riskiest assumption first.
 
 Read [references/decision-guide.md](references/decision-guide.md) for comparisons on integration, API style, consistency, scaling, resilience, tenancy, deployment and legacy migration.
@@ -67,8 +67,10 @@ Status | Author | Date | Reviewers
 <Goals, non-goals, constraints, assumptions with numbers>
 ## Proposed design
 <Diagram, components and responsibilities, critical flows, data ownership, contracts>
-## Alternatives considered
-<Each option: strengths, weaknesses, why not chosen>
+## Options compared
+| Option | Pros | Cons | Cost and effort | Fits best when |
+|---|---|---|---|---|
+<At least three rows, including the chosen one. Then: why it wins here, and what would change that>
 ## Failure modes
 <Failure | effect on user | detection | response>
 ## Security and privacy
@@ -93,7 +95,7 @@ We will <decision>.
 <What becomes easier, what becomes harder, and what would make us reconsider>
 ```
 
-**Diagrams:** Mermaid in the repository, so they are reviewed with the code. One level of abstraction per diagram; label each arrow with its purpose and protocol.
+**Diagrams:** every design includes a high-level diagram of the chosen solution: users, components, data stores, external systems. Write diagrams in Mermaid in the repository, so that they are reviewed with the code. One level of abstraction per diagram; label each arrow with its purpose and protocol.
 
 ## 6. Reviewing an existing architecture
 
@@ -103,6 +105,7 @@ Read the code, configuration and deployment files, not only the documents, since
 
 - [ ] The recommendation is clear, and so is what would change it.
 - [ ] Numbers support the scale claims, with assumptions marked.
-- [ ] Rejected options are described fairly.
+- [ ] At least three options are compared, and the rejected ones are described fairly.
+- [ ] A high-level diagram is included, and it renders.
 - [ ] Failure behaviour and rollback are covered.
 - [ ] The named team could build and run this.
