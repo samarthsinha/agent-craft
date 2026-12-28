@@ -96,3 +96,7 @@ python3 scripts/validate.py
 4. Measure the effect. In each agent you support, run the prompts from `evals/evals.json` in clean sessions with and without the skill, then grade both against the assertions. Use `evals/triggers.json` to check that the skill loads when it should, and only then. These are ordinary, billed agent runs.
 
 Version-specific facts were checked in December 2026. They go stale quickly, so review them every three months: search for "December 2026" and "verified", and compare with Maven Central, npm, OWASP and the vendors' release notes.
+
+## License
+
+[MIT](LICENSE)
